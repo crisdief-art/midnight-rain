@@ -68,7 +68,10 @@ def moldar(out, k, som):
     if som in BINAURAL:
         base, dif = BINAURAL[som]
         for canal, f in ((0, base), (1, base + dif)):
-            out[:, canal] = 0.070*np.sin(2*np.pi*f*t)   # puro: sem ruido nem harmonicos
+            if som.endswith("_mix"):
+                out[:, canal] += 0.060*np.sin(2*np.pi*f*t) + 0.018*np.sin(2*np.pi*2*f*t)
+            else:
+                out[:, canal] = 0.070*np.sin(2*np.pi*f*t)   # puro: sem ruido nem harmonicos
     if som in ("f528", "f174"):
         base = int(som[1:])
         tom = 0.050*np.sin(2*np.pi*base*t) + 0.035*np.sin(2*np.pi*(base/2)*t)
@@ -98,7 +101,7 @@ def gerar_audio(caminho, segundos, seed, som="chuva"):
             b = camadas(rng, 0.085, -0.75, 40, 5000)
         elif som in ("f432", "f528", "f174"):
             b = camadas(rng, 0.012, -0.5, 60, 4000)
-        elif som in ("delta", "teta"):
+        elif som in ("delta", "teta", "delta_mix", "teta_mix"):
             b = camadas(rng, 0.022, -0.6, 40, 6000)
         elif som == "deltamar":
             b = camadas(rng, 0.040, -0.75, 40, 4000)
@@ -186,13 +189,16 @@ DESENHO = {"barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "mar
 
 BINAURAL = {   # tom base (ouvido esquerdo), diferenca em Hz no direito
     "delta": (100.0, 2.0), "teta": (150.0, 5.0), "deltamar": (90.0, 1.5),
+    "delta_mix": (100.0, 2.0), "teta_mix": (150.0, 5.0),
 }
 TEMAS.update({
-    "delta":    ("DELTA WAVES", (8, 8, 30),  (110, 140, 255)),
-    "teta":     ("THETA WAVES", (24, 8, 30), (200, 120, 240)),
+    "delta":    ("PURE DELTA", (8, 8, 30),  (110, 140, 255)),
+    "delta_mix": ("DELTA + NOISE", (8, 8, 30),  (110, 140, 255)),
+    "teta_mix": ("THETA + NOISE", (24, 8, 30), (200, 120, 240)),
+    "teta":     ("PURE THETA", (24, 8, 30), (200, 120, 240)),
     "deltamar": ("DEEP DELTA",  (4, 14, 34), (80, 170, 220)),
 })
-DESENHO.update({"delta": "f432", "teta": "f432", "deltamar": "f432"})
+DESENHO.update({"delta_mix": "f432", "teta_mix": "f432", "delta": "f432", "teta": "f432", "deltamar": "f432"})
 
 def cena(d, som, t, gotas, miniatura=False):
     """Desenho de fundo que remete ao som escolhido."""

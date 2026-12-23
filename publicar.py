@@ -50,19 +50,24 @@ SONS.update({
  "f174": _novo("174 Hz", "🌌", "Deep Low Tone for Sleep", "Sink into a deep, low hum. 🌌",
    "A soft 174 Hz ambient drone for falling asleep.", ["174 hz", "low frequency sleep"]),
 })
-def _binaural(nome, emoji, onda, texto):
-    return (f"{nome} 10 Hours {emoji} Black Screen | Binaural Sync for Sleep",
+def _binaural(nome, emoji, onda, texto, puro=True):
+    fim = "PURE Binaural Sync, No Noise" if puro else "Binaural Sync + Soft Noise"
+    tipo = "PURE binaural: only two tones, no noise, no music." if puro else "MIXED version: binaural beat with soft background noise."
+    return (f"{nome} 10 Hours {emoji} Black Screen | {fim}",
             f"Put on your headphones and let go. {emoji}",
-            f"{texto} Binaural beats ({onda}) need stereo headphones: each ear hears a slightly different tone.",
-            ["binaural beats", "binaural beats for sleep", onda + " waves", "deep sleep"])
+            f"{tipo} {texto} Stereo headphones required: each ear hears a slightly different tone.",
+            ["binaural beats", "binaural beats for sleep", onda + " waves", "pure binaural beats" if puro else "binaural with noise", "deep sleep"])
 
 SONS.update({
-    "delta": _binaural("DELTA WAVES", "🌌", "delta", "Pure 2 Hz binaural beat. No music, no noise."),
-    "teta": _binaural("THETA WAVES", "🔮", "theta", "Pure 5 Hz binaural beat. No music, no noise."),
-    "deltamar": _binaural("DEEP DELTA", "🌑", "delta", "Pure 1.5 Hz binaural beat. No music, no noise."),
+    "delta": _binaural("DELTA WAVES", "🌌", "delta", "A slow 2 Hz beat."),
+    "teta": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz beat for drifting off."),
+    "deltamar": _binaural("DEEP DELTA", "🌑", "delta", "A very slow 1.5 Hz beat."),
+    "delta_mix": _binaural("DELTA WAVES", "🌌", "delta", "A slow 2 Hz beat.", puro=False),
+    "teta_mix": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz beat for drifting off.", puro=False),
 })
 RODIZIO = ["chuva", "marrom", "teta", "mar", "f432", "trovao", "deltamar", "grilos", "f528",
-           "rosa", "barraca", "delta", "f174", "ventilador", "carro", "violeta", "vento", "branco"]
+           "rosa", "delta_mix", "barraca", "delta", "f174", "ventilador", "teta_mix", "carro",
+           "violeta", "vento", "branco"]
 ESTREIA_DIARIA = dt.date(2026, 12, 24)
 
 def descricao(som):

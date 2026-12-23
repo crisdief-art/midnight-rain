@@ -19,7 +19,8 @@ PLAYLISTS = {   # playlist: (inicios de titulo, nome)
 }
 FAMILIA = {"barraca": "chuva", "carro": "chuva", "grilos": "natureza", "vento": "natureza",
            "ventilador": "branco", "f528": "tons", "f174": "tons",
-           "delta": "binaural", "teta": "binaural", "deltamar": "binaural"}
+           "delta": "binaural", "teta": "binaural", "deltamar": "binaural",
+           "delta_mix": "binaural", "teta_mix": "binaural"}
 
 def paginas(recurso, **kw):
     req = recurso.list(maxResults=50, **kw)

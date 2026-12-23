@@ -51,7 +51,7 @@ SONS.update({
    "A soft 174 Hz ambient drone for falling asleep.", ["174 hz", "low frequency sleep"]),
 })
 def _binaural(nome, emoji, onda, texto):
-    return (f"{nome} 10 Hours {emoji} Black Screen | Binaural Beats for Sleep",
+    return (f"{nome} 10 Hours {emoji} Black Screen | Binaural Sync for Sleep",
             f"Put on your headphones and let go. {emoji}",
             f"{texto} Binaural beats ({onda}) need stereo headphones: each ear hears a slightly different tone.",
             ["binaural beats", "binaural beats for sleep", onda + " waves", "deep sleep"])
@@ -61,8 +61,8 @@ SONS.update({
     "teta": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz binaural beat for drifting off."),
     "deltamar": _binaural("DEEP DELTA", "🌊", "delta", "A 1.5 Hz binaural beat under slow ocean swells."),
 })
-RODIZIO = ["chuva", "delta", "marrom", "teta", "mar", "f432", "trovao", "deltamar", "grilos",
-           "f528", "rosa", "barraca", "f174", "ventilador", "carro", "violeta", "vento", "branco"]
+RODIZIO = ["chuva", "marrom", "teta", "mar", "f432", "trovao", "deltamar", "grilos", "f528",
+           "rosa", "barraca", "delta", "f174", "ventilador", "carro", "violeta", "vento", "branco"]
 ESTREIA_DIARIA = dt.date(2026, 12, 24)
 
 def descricao(som):

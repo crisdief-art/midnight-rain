@@ -32,7 +32,12 @@ def bloco(rng, perfil):
         canais.append(x)
     return np.stack(canais, axis=1)
 
-def gerar_audio(caminho, segundos, seed):
+def bloco_violeta(rng):
+    """Ruido violeta: potencia sobe 6 dB por oitava."""
+    n = BLOCO + FADE
+    return np.stack([ruido(rng, n, 1.0, 100, 15000) * 0.045 for _ in range(2)], axis=1)
+
+def gerar_audio(caminho, segundos, seed, som="chuva"):
     rng = np.random.default_rng(seed)
     perfil = dict(brilho=rng.uniform(4500, 8000), grave=rng.uniform(0.04, 0.08),
                   gotas=rng.uniform(8, 30))
@@ -41,8 +46,11 @@ def gerar_audio(caminho, segundos, seed):
     fase = np.linspace(0, np.pi / 2, FADE)[:, None]
     cauda, feito, total, forca = None, 0, int(segundos * SR), 1.0
     while feito < total:
-        forca = float(np.clip(forca + rng.normal(0, 0.03), 0.75, 1.2))  # chuva varia devagar
-        b = bloco(rng, perfil) * forca
+        if som == "violeta":
+            b = bloco_violeta(rng)
+        else:
+            forca = float(np.clip(forca + rng.normal(0, 0.03), 0.75, 1.2))  # chuva varia devagar
+            b = bloco(rng, perfil) * forca
         if cauda is not None:
             b[:FADE] = b[:FADE] * np.sin(fase) + cauda * np.cos(fase)
         cauda = b[BLOCO:].copy()
@@ -72,7 +80,30 @@ def codificar(padrao, saida):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", padrao,
         "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", "-g", str(FPS*10), saida], check=True)
 
-def gerar_video(tmp, segundos, seed):
+VIOLETA = (150, 90, 255)
+
+def espectro(d, t, base, altura):
+    """Barras que crescem para os agudos, como o espectro do ruido violeta."""
+    for lado, x0 in ((0, 50), (1, 990)):
+        for i in range(16):
+            frac = (lado * 16 + i + 1) / 32
+            h = altura * frac * (0.85 + 0.15 * np.sin(t * 2.3 + i * 1.7 + lado))
+            x = x0 + i * 15
+            d.rounded_rectangle([x, base - h - 6, x + 9, base], radius=4,
+                                fill=tuple(int(c * (0.45 + 0.55 * frac)) for c in VIOLETA))
+
+def capa(saida):
+    img = Image.new("RGB", (W, H), (14, 6, 32)); d = ImageDraw.Draw(img)
+    espectro(d, 0, 700, 430)
+    logo = Image.open(io.BytesIO(base64.b64decode(LOGO))).convert('RGBA')
+    k = 270 / logo.height
+    logo = logo.resize((int(logo.width * k), 270), Image.LANCZOS)
+    img.paste(logo, ((W - logo.width) // 2, 20), logo)
+    for texto, y, tam in (("VIOLET", 370, 120), ("NOISE", 500, 120), ("10 HOURS", 610, 56), ("BLACK SCREEN", 675, 38)):
+        d.text((W/2, y), texto, font=fonte(tam), fill=AMBAR, anchor="mm", stroke_width=3, stroke_fill=(14, 6, 32))
+    img.save(saida, quality=92)
+
+def gerar_video(tmp, segundos, seed, som="chuva"):
     r = random.Random(seed)
     cor = r.choice([(8, 12, 22), (12, 10, 22), (6, 16, 20), (14, 12, 18)])
     logo = Image.open(io.BytesIO(base64.b64decode(LOGO))).convert('RGBA')
@@ -80,13 +111,18 @@ def gerar_video(tmp, segundos, seed):
     intro = min(INTRO, int(segundos))
     for q in range(intro * FPS):
         t = q / FPS
-        img = Image.new("RGB", (W, H), cor); d = ImageDraw.Draw(img)
-        for x, y, c, v in gotas:
+        img = Image.new("RGB", (W, H), (14, 6, 32) if som == "violeta" else cor); d = ImageDraw.Draw(img)
+        if som == "violeta":
+            espectro(d, t, 600, 420)
+        for x, y, c, v in (gotas if som == "chuva" else []):
             yy = (y + v * t) % H
             d.line([(x, yy), (x - 2, yy + c)], fill=(62, 70, 92), width=1)
         resta = int(np.ceil(intro - t))
-        img.paste(logo, ((W - logo.width) // 2, 50), logo)
-        d.text((W/2, 465), f"{resta//60}:{resta%60:02d}", font=fonte(84), fill=AMBAR, anchor="mm")
+        img.paste(logo, ((W - logo.width) // 2, 20 if som == "violeta" else 50), logo)
+        if som == "violeta":
+            d.text((W/2, 392), "VIOLET NOISE", font=fonte(46), fill=AMBAR, anchor="mm")
+        d.text((W/2, 440 if som == "violeta" else 413), "BLACK SCREEN IN", font=fonte(24), fill=AMBAR, anchor="mm")
+        d.text((W/2, 500 if som == "violeta" else 465), f"{resta//60}:{resta%60:02d}", font=fonte(84), fill=AMBAR, anchor="mm")
         d.text((W/2, 585), "May you rest with ease and wake in peace.", font=fonte(30), fill=AMBAR, anchor="mm")
         d.text((W/2, 630), "Good night.", font=fonte(30), fill=AMBAR, anchor="mm")
         img.save(os.path.join(tmp, f"i{q:05d}.png"))
@@ -110,13 +146,16 @@ if __name__ == "__main__":
     a.add_argument("--horas", type=float, default=10)
     a.add_argument("--seed", type=int, default=1, help="mude a cada video")
     a.add_argument("--saida", default="midnight_rain.mp4")
+    a.add_argument("--som", choices=["chuva", "violeta"], default="chuva")
+    a.add_argument("--capa", help="salva a miniatura neste arquivo")
     o = a.parse_args()
+    if o.capa and o.som == "violeta": capa(o.capa)
     seg = int(o.horas * 3600)
     tmp = tempfile.mkdtemp()
     try:
         audio = os.path.join(tmp, "audio.m4a")
-        gerar_audio(audio, seg, o.seed)
-        lista = gerar_video(tmp, seg, o.seed)
+        gerar_audio(audio, seg, o.seed, o.som)
+        lista = gerar_video(tmp, seg, o.seed, o.som)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lista,
             "-i", audio, "-c", "copy", "-t", str(seg), "-movflags", "+faststart", o.saida], check=True)
         print("Pronto:", o.saida)

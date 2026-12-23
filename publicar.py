@@ -57,9 +57,9 @@ def _binaural(nome, emoji, onda, texto):
             ["binaural beats", "binaural beats for sleep", onda + " waves", "deep sleep"])
 
 SONS.update({
-    "delta": _binaural("DELTA WAVES", "🌌", "delta", "A slow 2 Hz binaural beat over soft noise."),
-    "teta": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz binaural beat for drifting off."),
-    "deltamar": _binaural("DEEP DELTA", "🌊", "delta", "A 1.5 Hz binaural beat under slow ocean swells."),
+    "delta": _binaural("DELTA WAVES", "🌌", "delta", "Pure 2 Hz binaural beat. No music, no noise."),
+    "teta": _binaural("THETA WAVES", "🔮", "theta", "Pure 5 Hz binaural beat. No music, no noise."),
+    "deltamar": _binaural("DEEP DELTA", "🌑", "delta", "Pure 1.5 Hz binaural beat. No music, no noise."),
 })
 RODIZIO = ["chuva", "marrom", "teta", "mar", "f432", "trovao", "deltamar", "grilos", "f528",
            "rosa", "barraca", "delta", "f174", "ventilador", "carro", "violeta", "vento", "branco"]

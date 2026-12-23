@@ -65,12 +65,10 @@ def moldar(out, k, som):
             out += (np.sin(2*np.pi*freq*t) * canto * vol)[:, None]
     if som == "ventilador":
         out += (0.012*np.sin(2*np.pi*100*t) + 0.006*np.sin(2*np.pi*200*t))[:, None]
-    if som == "deltamar":
-        out *= (0.35 + 0.65 * (0.5 - 0.5 * np.cos(2*np.pi*t/11)) ** 2)[:, None]
     if som in BINAURAL:
         base, dif = BINAURAL[som]
         for canal, f in ((0, base), (1, base + dif)):
-            out[:, canal] += 0.060*np.sin(2*np.pi*f*t) + 0.018*np.sin(2*np.pi*2*f*t)
+            out[:, canal] = 0.070*np.sin(2*np.pi*f*t)   # puro: sem ruido nem harmonicos
     if som in ("f528", "f174"):
         base = int(som[1:])
         tom = 0.050*np.sin(2*np.pi*base*t) + 0.035*np.sin(2*np.pi*(base/2)*t)

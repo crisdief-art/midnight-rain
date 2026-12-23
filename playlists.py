@@ -14,10 +14,12 @@ PLAYLISTS = {   # playlist: (inicios de titulo, nome)
     "violeta": (("VIOLET NOISE",), "Violet Noise 💜 10 Hours Black Screen"),
     "natureza": (("NIGHT CRICKETS", "NIGHT WIND"), "Night Nature Sounds 🌙 10 Hours Black Screen"),
     "branco":  (("WHITE NOISE", "FAN NOISE"), "White & Fan Noise 🤍 10 Hours Black Screen"),
+    "binaural": (("DELTA WAVES", "THETA WAVES", "DEEP DELTA"), "Binaural Beats for Sleep 🎧 10 Hours Black Screen"),
     "tons":    (("528 Hz", "174 Hz"), "Sleep Tones 🌌 10 Hours Black Screen"),
 }
 FAMILIA = {"barraca": "chuva", "carro": "chuva", "grilos": "natureza", "vento": "natureza",
-           "ventilador": "branco", "f528": "tons", "f174": "tons"}
+           "ventilador": "branco", "f528": "tons", "f174": "tons",
+           "delta": "binaural", "teta": "binaural", "deltamar": "binaural"}
 
 def paginas(recurso, **kw):
     req = recurso.list(maxResults=50, **kw)

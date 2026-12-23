@@ -1,7 +1,8 @@
 """Uma playlist por som. Rodando sozinho, organiza os videos ja publicados."""
-import os, re
+import os, re, time
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 PLAYLISTS = {   # som: (inicio do titulo do video, nome da playlist)
     "chuva":   ("GENTLE RAIN",  "Gentle Rain Sounds 🌧️ 10 Hours Black Screen"),
@@ -34,9 +35,18 @@ def adicionar(yt, som, video_id):
         dentro = {i["contentDetails"]["videoId"] for i in paginas(yt.playlistItems(), part="contentDetails", playlistId=pid)}
         if video_id in dentro:
             return
-    yt.playlistItems().insert(part="snippet", body={"snippet": {
-        "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
-    print("Adicionado a playlist:", nome, video_id)
+    pedido = yt.playlistItems().insert(part="snippet", body={"snippet": {
+        "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
+    for tentativa in range(5):
+        try:
+            pedido.execute()
+            print("Adicionado a playlist:", nome, video_id)
+            return
+        except HttpError as e:
+            if e.resp.status not in (404, 409, 500, 503):
+                raise
+            time.sleep(10 * (tentativa + 1))
+    print("Nao confirmado na playlist:", nome, video_id, e.resp.status)
 
 def main():
     cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],

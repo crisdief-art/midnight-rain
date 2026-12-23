@@ -4,15 +4,20 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
-PLAYLISTS = {   # som: (inicio do titulo do video, nome da playlist)
-    "chuva":   ("GENTLE RAIN",  "Gentle Rain Sounds 🌧️ 10 Hours Black Screen"),
-    "trovao":  ("THUNDERSTORM", "Thunderstorm Sounds ⛈️ 10 Hours Black Screen"),
-    "marrom":  ("BROWN NOISE",  "Brown Noise 🤎 10 Hours Black Screen"),
-    "rosa":    ("PINK NOISE",   "Pink Noise 🌸 10 Hours Black Screen"),
-    "mar":     ("OCEAN WAVES",  "Ocean Waves 🌊 10 Hours Black Screen"),
-    "f432":    ("432 Hz",       "432 Hz Calm Tones ✨ 10 Hours Black Screen"),
-    "violeta": ("VIOLET NOISE", "Violet Noise 💜 10 Hours Black Screen"),
+PLAYLISTS = {   # playlist: (inicios de titulo, nome)
+    "chuva":   (("GENTLE RAIN", "RAIN ON A TENT", "RAIN IN A CAR"), "Gentle Rain Sounds 🌧️ 10 Hours Black Screen"),
+    "trovao":  (("THUNDERSTORM",), "Thunderstorm Sounds ⛈️ 10 Hours Black Screen"),
+    "marrom":  (("BROWN NOISE",),  "Brown Noise 🤎 10 Hours Black Screen"),
+    "rosa":    (("PINK NOISE",),   "Pink Noise 🌸 10 Hours Black Screen"),
+    "mar":     (("OCEAN WAVES",),  "Ocean Waves 🌊 10 Hours Black Screen"),
+    "f432":    (("432 Hz",),       "432 Hz Calm Tones ✨ 10 Hours Black Screen"),
+    "violeta": (("VIOLET NOISE",), "Violet Noise 💜 10 Hours Black Screen"),
+    "natureza": (("NIGHT CRICKETS", "NIGHT WIND"), "Night Nature Sounds 🌙 10 Hours Black Screen"),
+    "branco":  (("WHITE NOISE", "FAN NOISE"), "White & Fan Noise 🤍 10 Hours Black Screen"),
+    "tons":    (("528 Hz", "174 Hz"), "Sleep Tones 🌌 10 Hours Black Screen"),
 }
+FAMILIA = {"barraca": "chuva", "carro": "chuva", "grilos": "natureza", "vento": "natureza",
+           "ventilador": "branco", "f528": "tons", "f174": "tons"}
 
 def paginas(recurso, **kw):
     req = recurso.list(maxResults=50, **kw)
@@ -22,7 +27,7 @@ def paginas(recurso, **kw):
         req = recurso.list_next(req, res)
 
 def adicionar(yt, som, video_id):
-    nome = PLAYLISTS[som][1]
+    nome = PLAYLISTS[FAMILIA.get(som, som)][1]
     pid = next((p["id"] for p in paginas(yt.playlists(), part="snippet", mine=True)
                 if p["snippet"]["title"] == nome), None)
     if not pid:

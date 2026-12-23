@@ -56,6 +56,19 @@ def moldar(out, k, som):
         onda = (0.5 - 0.5 * np.cos(2*np.pi*t/9)) ** 2
         onda2 = (0.5 - 0.5 * np.cos(2*np.pi*t/14 + 1.7)) ** 2
         out *= (0.25 + 0.7 * onda + 0.35 * onda2)[:, None]
+    if som == "vento":
+        rajada = 0.55 + 0.25*np.sin(2*np.pi*t/17) + 0.18*np.sin(2*np.pi*t/7.3 + 2)
+        out *= rajada[:, None]
+    if som == "grilos":
+        for freq, ritmo, fase, vol in ((4200, 1.3, 0.0, 0.060), (3700, 0.9, 0.4, 0.042), (4600, 0.7, 0.7, 0.025)):
+            canto = np.clip(np.sin(2*np.pi*ritmo*t + fase*6), 0, 1) ** 4 * np.clip(np.sin(2*np.pi*24*t), 0, 1)
+            out += (np.sin(2*np.pi*freq*t) * canto * vol)[:, None]
+    if som == "ventilador":
+        out += (0.012*np.sin(2*np.pi*100*t) + 0.006*np.sin(2*np.pi*200*t))[:, None]
+    if som in ("f528", "f174"):
+        base = int(som[1:])
+        tom = 0.050*np.sin(2*np.pi*base*t) + 0.035*np.sin(2*np.pi*(base/2)*t)
+        out += (tom * (0.8 + 0.2*np.sin(2*np.pi*0.05*t)))[:, None]
     if som == "f432":
         pulso = 0.8 + 0.2 * np.sin(2*np.pi*0.05*t)
         tom = (0.050*np.sin(2*np.pi*432*t) + 0.040*np.sin(2*np.pi*216*t) + 0.030*np.sin(2*np.pi*108*t))
@@ -79,8 +92,20 @@ def gerar_audio(caminho, segundos, seed, som="chuva"):
             b = camadas(rng, 0.065, -0.5, 30, 14000)
         elif som == "mar":
             b = camadas(rng, 0.085, -0.75, 40, 5000)
-        elif som == "f432":
+        elif som in ("f432", "f528", "f174"):
             b = camadas(rng, 0.012, -0.5, 60, 4000)
+        elif som == "branco":
+            b = camadas(rng, 0.050, 0.0, 60, 11000)
+        elif som == "ventilador":
+            b = camadas(rng, 0.075, -0.8, 50, 2500)
+        elif som == "vento":
+            b = camadas(rng, 0.095, -0.9, 80, 1400)
+        elif som == "grilos":
+            b = camadas(rng, 0.030, -1.0, 30, 2000)
+        elif som == "barraca":
+            b = bloco(rng, dict(brilho=3500, grave=0.04, gotas=55))
+        elif som == "carro":
+            b = bloco(rng, dict(brilho=2200, grave=0.11, gotas=18))
         else:
             forca = float(np.clip(forca + rng.normal(0, 0.03), 0.75, 1.2))  # chuva varia devagar
             b = bloco(rng, perfil) * forca
@@ -138,9 +163,23 @@ TEMAS = {   # nome na tela, cor de fundo, cor do desenho
     "violeta": ("VIOLET NOISE",  (14, 6, 32),  VIOLETA),
 }
 
+TEMAS.update({
+    "barraca":  ("TENT RAIN",    (8, 20, 14),  (120, 190, 130)),
+    "carro":    ("CAR RAIN",     (16, 14, 18), (150, 150, 190)),
+    "grilos":   ("NIGHT CRICKETS", (6, 18, 10), (150, 210, 100)),
+    "vento":    ("NIGHT WIND",   (14, 18, 24), (150, 175, 200)),
+    "ventilador": ("FAN NOISE",  (16, 18, 20), (140, 190, 200)),
+    "branco":   ("WHITE NOISE",  (20, 20, 24), (215, 215, 225)),
+    "f528":     ("528 HZ",       (26, 20, 6),  (225, 190, 80)),
+    "f174":     ("174 HZ",       (12, 10, 30), (140, 130, 235)),
+})
+DESENHO = {"barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
+           "ventilador": "f432", "branco": "rosa", "f528": "f432", "f174": "f432"}
+
 def cena(d, som, t, gotas, miniatura=False):
     """Desenho de fundo que remete ao som escolhido."""
     cor = TEMAS[som][2]
+    som = DESENHO.get(som, som)
     escura = tuple(c // 2 for c in cor)
     if som == "violeta":
         espectro(d, t, 700 if miniatura else 600, 430 if miniatura else 420)

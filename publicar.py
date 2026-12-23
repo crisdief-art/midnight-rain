@@ -28,7 +28,30 @@ SONS = {
    "Shut the world out with pure violet noise. 💜",
    "A bright, crisp curtain of sound that helps mask distractions. It sounds sharp, so keep the volume low.", ["violet noise", "purple noise", "noise masking"]),
 }
-RODIZIO = ["chuva", "marrom", "mar", "trovao", "rosa", "f432", "violeta"]
+def _novo(nome, emoji, fim, gancho, texto, tags):
+    SONS_NOVOS = (f"{nome} 10 Hours {emoji} Black Screen | {fim}", gancho, texto, tags)
+    return SONS_NOVOS
+
+SONS.update({
+ "barraca": _novo("RAIN ON A TENT", "⛺", "Cozy Camping Sounds for Deep Sleep", "Zip up the tent and let the rain tap you to sleep. ⛺",
+   "Close, soft raindrops on canvas all night.", ["rain on tent", "camping rain sounds"]),
+ "carro": _novo("RAIN IN A CAR", "🚗", "Muffled Rain for Deep Sleep", "Parked, warm and safe while the rain falls outside. 🚗",
+   "Muffled, deep rain as heard from inside a car.", ["rain in car", "car rain sounds"]),
+ "grilos": _novo("NIGHT CRICKETS", "🦗", "Peaceful Summer Night for Sleep", "A warm, still night in the countryside. 🌙",
+   "Soft crickets to carry you into deep rest.", ["cricket sounds", "night sounds for sleeping"]),
+ "vento": _novo("NIGHT WIND", "🍃", "Soft Wind Sounds for Deep Sleep", "Let the wind sing outside your window. 🍃",
+   "Slow gusts that rise and fade through the night.", ["wind sounds", "wind for sleeping"]),
+ "ventilador": _novo("FAN NOISE", "🌀", "Steady Fan Sound for Sleep", "That familiar hum that switches the world off. 🌀",
+   "A steady fan-like sound, all night, without the draft.", ["fan noise", "fan sound for sleeping"]),
+ "branco": _novo("WHITE NOISE", "🤍", "Steady Sound to Sleep and Block Noise", "A clean wall of sound between you and the noise. 🤍",
+   "Classic white noise to help mask distractions.", ["white noise", "white noise for sleep"]),
+ "f528": _novo("528 Hz", "🌙", "Soft Ambient Tone for Sleep", "A warm tone for a slow, quiet night. 🌙",
+   "A gentle 528 Hz ambient drone for winding down.", ["528 hz", "sleep tone"]),
+ "f174": _novo("174 Hz", "🌌", "Deep Low Tone for Sleep", "Sink into a deep, low hum. 🌌",
+   "A soft 174 Hz ambient drone for falling asleep.", ["174 hz", "low frequency sleep"]),
+})
+RODIZIO = ["chuva", "marrom", "mar", "trovao", "grilos", "rosa", "f432", "barraca", "ventilador",
+           "f528", "carro", "violeta", "vento", "f174", "branco"]
 ESTREIA_DIARIA = dt.date(2026, 12, 24)
 
 def descricao(som):

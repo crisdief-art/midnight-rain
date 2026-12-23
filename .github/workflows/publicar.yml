@@ -1,0 +1,26 @@
+name: publicar
+on:
+  schedule:
+    - cron: "23 11 * * *"   # 08:23 em Brasilia
+  workflow_dispatch:
+    inputs:
+      horas:
+        description: "Duracao em horas (0.05 = teste)"
+        default: "0.05"
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install numpy pillow google-api-python-client google-auth
+      - run: python publicar.py
+        env:
+          HORAS: ${{ github.event.inputs.horas }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

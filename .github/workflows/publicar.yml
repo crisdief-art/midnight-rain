@@ -2,6 +2,7 @@ name: publicar
 on:
   schedule:
     - cron: "23 11 * * *"   # 08:23 em Brasilia
+    - cron: "30 22 * * *"   # 19:30: reserva, so se o envio da manha falhou
   push:
     branches: [main]
     paths: ["teste.txt"]
@@ -10,18 +11,32 @@ on:
       horas:
         description: "Duracao em horas (0.05 = teste)"
         default: "0.05"
+permissions:
+  contents: read
+  actions: read
 jobs:
   publicar:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - name: Reserva so roda se a manha falhou
+        if: github.event.schedule == '30 22 * * *'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OK=$(gh run list -w publicar -e schedule --created "$(date -u +%F)" --json conclusion -q '[.[]|select(.conclusion=="success")]|length')
+          if [ "$OK" = "0" ]; then echo "REPOR=1" >> "$GITHUB_ENV"; else echo "PULAR=1" >> "$GITHUB_ENV"; fi
       - uses: actions/setup-python@v5
+        if: env.PULAR != '1'
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
-      - run: pip install numpy pillow google-api-python-client google-auth
-      - run: python publicar.py
+      - if: env.PULAR != '1'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - if: env.PULAR != '1'
+        run: pip install numpy pillow google-api-python-client google-auth
+      - if: env.PULAR != '1'
+        run: python publicar.py
         env:
           HORAS: ${{ github.event_name == 'push' && '0.05' || github.event.inputs.horas }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

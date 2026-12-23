@@ -112,6 +112,8 @@ def main():
         quando += dt.timedelta(days=1)
     horas = os.environ.get("HORAS") or "10"
     publico = os.environ.get("MODO") == "publico"
+    if os.environ.get("REPOR") == "1":   # reserva da noite: publica ja o som de hoje
+        publico, quando = True, agora
     som = os.environ.get("SOM") or RODIZIO[(quando.date() - ESTREIA_DIARIA).days % len(RODIZIO)]
     titulo, _, _, tags = SONS[som]
     if not publico:
@@ -127,7 +129,7 @@ def main():
         status["publishAt"] = quando.isoformat()
     req = yt.videos().insert(part="snippet,status", body={
         "snippet": {"title": titulo[:100], "description": descricao(som), "categoryId": "22", "defaultLanguage": "en",
-                    "tags": tags + ["black screen", "sleep sounds", "10 hours", "midnight rain studio"]},
+                    "tags": tags + ["black screen", "sleep sounds", "10 hours", "midnight rain 777"]},
         "status": status},
         media_body=MediaFileUpload("video.mp4", mimetype="video/mp4", chunksize=16 * 1024 * 1024, resumable=True))
     resposta = None

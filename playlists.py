@@ -35,7 +35,7 @@ def adicionar(yt, som, video_id):
                 if p["snippet"]["title"] == nome), None)
     if not pid:
         pid = yt.playlists().insert(part="snippet,status", body={
-            "snippet": {"title": nome, "description": "10 hours, BLACK SCREEN after 1:30. New sleep sounds from Midnight Rain Studio.",
+            "snippet": {"title": nome, "description": "10 hours, BLACK SCREEN after 1:30. New sleep sounds from Midnight Rain 777.",
                         "defaultLanguage": "en"},
             "status": {"privacyStatus": "public"}}).execute()["id"]
         print("Playlist criada:", nome)

@@ -82,7 +82,7 @@ def descricao(som):
 
 ✨ May you rest with ease and wake in peace. Good night.
 
-🔔 Subscribe to Midnight Rain Studio for a new sleep sound every day.
+🔔 Subscribe to Midnight Rain 777 for a new sleep sound every day.
 
 This is relaxation audio, not a medical treatment. The sound is digitally generated.
 

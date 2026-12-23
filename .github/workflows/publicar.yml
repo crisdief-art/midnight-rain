@@ -2,6 +2,9 @@ name: publicar
 on:
   schedule:
     - cron: "23 11 * * *"   # 08:23 em Brasilia
+  push:
+    branches: [main]
+    paths: ["teste.txt"]
   workflow_dispatch:
     inputs:
       horas:
@@ -20,7 +23,7 @@ jobs:
       - run: pip install numpy pillow google-api-python-client google-auth
       - run: python publicar.py
         env:
-          HORAS: ${{ github.event.inputs.horas }}
+          HORAS: ${{ github.event_name == 'push' && '0.05' || github.event.inputs.horas }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

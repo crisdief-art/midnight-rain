@@ -53,6 +53,12 @@ SONS.update({
    "A warm 396 Hz ambient drone for unwinding.", ["396 hz", "sleep tone"]),
 "f639": _novo("639 Hz", "🍃", "Gentle Airy Tone for Sleep", "A gentle tone for a peaceful night. 🍃",
    "A gentle 639 Hz ambient drone for drifting off.", ["639 hz", "sleep tone"]),
+"f741": _novo("741 Hz", "🌊", "Clear Calm Tone for Sleep", "A clear, steady tone for a quiet mind at bedtime. 🌊",
+   "A calm 741 Hz ambient drone for winding down.", ["741 hz", "sleep tone"]),
+"f777": _novo("777 Hz", "⭐", "Midnight Rain Signature Sleep Tone", "Our signature number, for a night under the stars. ⭐",
+   "A soft 777 Hz ambient drone for falling asleep.", ["777 hz", "sleep tone"]),
+"f888": _novo("888 Hz", "🔮", "Soft High Tone for Sleep", "Keep the volume low and let it glow softly all night. 🔮",
+   "A soft 888 Hz ambient drone for resting.", ["888 hz", "sleep tone"]),
 "f174": _novo("174 Hz", "🌌", "Deep Low Tone for Sleep", "Sink into a deep, low hum. 🌌",
    "A soft 174 Hz ambient drone for falling asleep.", ["174 hz", "low frequency sleep"]),
 })
@@ -73,7 +79,8 @@ SONS.update({
 })
 RODIZIO = ["chuva", "f285", "marrom", "teta", "mar", "f396", "trovao", "deltamar", "grilos", "f639",
            "rosa", "f528", "barraca", "delta_mix", "ventilador", "f174", "carro", "delta",
-           "violeta", "f432", "vento", "teta_mix", "branco"]
+           "violeta", "f432", "vento", "teta_mix", "branco",
+           "f741", "f777", "f888"]
 ESTREIA_DIARIA = dt.date(2026, 12, 24)
 
 def descricao(som):

@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        som: [f174, f285, f396, f528, f639]
+        som: [f741, f777, f888]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

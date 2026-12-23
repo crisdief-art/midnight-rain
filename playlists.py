@@ -19,6 +19,9 @@ PLAYLISTS = {   # playlist: (inicios de titulo, nome)
     "f285": (("285 Hz",), "285 Hz 💧 10 Hours Black Screen"),
     "f396": (("396 Hz",), "396 Hz 🕯️ 10 Hours Black Screen"),
     "f528": (("528 Hz",), "528 Hz 🌙 10 Hours Black Screen"),
+    "f741": (("741 Hz",), "741 Hz 🌊 10 Hours Black Screen"),
+    "f777": (("777 Hz",), "777 Hz ⭐ 10 Hours Black Screen"),
+    "f888": (("888 Hz",), "888 Hz 🔮 10 Hours Black Screen"),
     "f639": (("639 Hz",), "639 Hz 🍃 10 Hours Black Screen"),
 }
 FAMILIA = {"barraca": "chuva", "carro": "chuva", "grilos": "natureza", "vento": "natureza",

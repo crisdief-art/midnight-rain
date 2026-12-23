@@ -72,7 +72,7 @@ def moldar(out, k, som):
                 out[:, canal] += 0.060*np.sin(2*np.pi*f*t) + 0.018*np.sin(2*np.pi*2*f*t)
             else:
                 out[:, canal] = 0.070*np.sin(2*np.pi*f*t)   # puro: sem ruido nem harmonicos
-    if som in ("f528", "f174", "f285", "f396", "f639"):
+    if som in ("f528", "f174", "f285", "f396", "f639", "f741", "f777", "f888"):
         base = int(som[1:])
         tom = 0.050*np.sin(2*np.pi*base*t) + 0.035*np.sin(2*np.pi*(base/2)*t)
         out += (tom * (0.8 + 0.2*np.sin(2*np.pi*0.05*t)))[:, None]
@@ -99,7 +99,7 @@ def gerar_audio(caminho, segundos, seed, som="chuva"):
             b = camadas(rng, 0.065, -0.5, 30, 14000)
         elif som == "mar":
             b = camadas(rng, 0.085, -0.75, 40, 5000)
-        elif som in ("f432", "f528", "f174", "f285", "f396", "f639"):
+        elif som in ("f432", "f528", "f174", "f285", "f396", "f639", "f741", "f777", "f888"):
             b = camadas(rng, 0.012, -0.5, 60, 4000)
         elif som in ("delta", "teta", "delta_mix", "teta_mix"):
             b = camadas(rng, 0.022, -0.6, 40, 6000)
@@ -186,10 +186,14 @@ TEMAS.update({
     "f285":     ("285 HZ",       (6, 22, 30),  (90, 190, 225)),
     "f396":     ("396 HZ",       (28, 10, 12), (235, 125, 120)),
     "f639":     ("639 HZ",       (10, 24, 12), (130, 215, 140)),
+    "f741":     ("741 HZ",       (8, 14, 34),  (110, 160, 240)),
+    "f777":     ("777 HZ",       (24, 16, 4),  (245, 200, 90)),
+    "f888":     ("888 HZ",       (22, 8, 30),  (200, 140, 235)),
 })
 DESENHO = {"barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
            "ventilador": "f432", "branco": "rosa", "f528": "f432", "f174": "f432",
-           "f285": "f432", "f396": "f432", "f639": "f432"}
+           "f285": "f432", "f396": "f432", "f639": "f432",
+           "f741": "f432", "f777": "f432", "f888": "f432"}
 
 BINAURAL = {   # tom base (ouvido esquerdo), diferenca em Hz no direito
     "delta": (100.0, 2.0), "teta": (150.0, 5.0), "deltamar": (90.0, 1.5),

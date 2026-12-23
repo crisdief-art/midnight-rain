@@ -17,7 +17,7 @@ TITULOS = ["Gentle Rain for Deep Sleep", "Night Rain to Fall Asleep", "Soft Rain
            "Steady Rain for Restful Sleep", "Calm Rain for Peaceful Nights", "Midnight Rain for Deep Rest",
            "Rain Sounds to Drift Away"]
 titulo = f"{TITULOS[numero % 7]} | 10 Hours, Black Screen | {quando:%b %d}"
-descricao = """Let the rain carry you to sleep. Ten hours of rain sound, with a short amber countdown and then a black screen.
+descricao = """BLACK SCREEN after a 1:30 countdown. Let the rain carry you to sleep. Ten hours of rain sound, with a short amber countdown and then a black screen.
 
 May you rest with ease and wake in peace. Good night.
 
@@ -30,7 +30,9 @@ publico = os.environ.get("MODO") == "publico"
 tags = ["rain sounds", "rain sounds for sleeping", "10 hours rain", "black screen rain", "sleep sounds"]
 if som == "violeta":
     titulo = "VIOLET NOISE 10 Hours 💜 Black Screen | Deep Sleep, Focus & Sound Masking"
-    descricao = """💜 SHUT THE WORLD OUT. Press play and let pure VIOLET NOISE cover the night. 🌙
+    descricao = """🖤 BLACK SCREEN after 1:30 | 10 HOURS 🖤
+
+💜 SHUT THE WORLD OUT. Press play and let pure VIOLET NOISE cover the night. 🌙
 
 Bright, crisp and steady for 10 full hours: a high-frequency curtain of sound that helps mask distracting noises while you sleep, study, read or work.
 

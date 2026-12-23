@@ -1,0 +1,56 @@
+"""Uma playlist por som. Rodando sozinho, organiza os videos ja publicados."""
+import os, re
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+
+PLAYLISTS = {   # som: (inicio do titulo do video, nome da playlist)
+    "chuva":   ("GENTLE RAIN",  "Gentle Rain Sounds 🌧️ 10 Hours Black Screen"),
+    "trovao":  ("THUNDERSTORM", "Thunderstorm Sounds ⛈️ 10 Hours Black Screen"),
+    "marrom":  ("BROWN NOISE",  "Brown Noise 🤎 10 Hours Black Screen"),
+    "rosa":    ("PINK NOISE",   "Pink Noise 🌸 10 Hours Black Screen"),
+    "mar":     ("OCEAN WAVES",  "Ocean Waves 🌊 10 Hours Black Screen"),
+    "f432":    ("432 Hz",       "432 Hz Calm Tones ✨ 10 Hours Black Screen"),
+    "violeta": ("VIOLET NOISE", "Violet Noise 💜 10 Hours Black Screen"),
+}
+
+def paginas(recurso, **kw):
+    req = recurso.list(maxResults=50, **kw)
+    while req:
+        res = req.execute()
+        yield from res.get("items", [])
+        req = recurso.list_next(req, res)
+
+def adicionar(yt, som, video_id):
+    nome = PLAYLISTS[som][1]
+    pid = next((p["id"] for p in paginas(yt.playlists(), part="snippet", mine=True)
+                if p["snippet"]["title"] == nome), None)
+    if not pid:
+        pid = yt.playlists().insert(part="snippet,status", body={
+            "snippet": {"title": nome, "description": "10 hours, BLACK SCREEN after 1:30. New sleep sounds from Midnight Rain Studio.",
+                        "defaultLanguage": "en"},
+            "status": {"privacyStatus": "public"}}).execute()["id"]
+        print("Playlist criada:", nome)
+    else:
+        dentro = {i["contentDetails"]["videoId"] for i in paginas(yt.playlistItems(), part="contentDetails", playlistId=pid)}
+        if video_id in dentro:
+            return
+    yt.playlistItems().insert(part="snippet", body={"snippet": {
+        "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
+    print("Adicionado a playlist:", nome, video_id)
+
+def main():
+    cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],
+        client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token")
+    yt = build("youtube", "v3", credentials=cred)
+    envios = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = [i["contentDetails"]["videoId"] for i in paginas(yt.playlistItems(), part="contentDetails", playlistId=envios)]
+    for n in range(0, len(ids), 50):
+        for v in yt.videos().list(part="snippet,contentDetails", id=",".join(ids[n:n+50])).execute()["items"]:
+            if not re.match(r"PT(9|10)H", v["contentDetails"]["duration"]):
+                continue   # ignora testes curtos
+            for som, (inicio, _) in PLAYLISTS.items():
+                if v["snippet"]["title"].startswith(inicio):
+                    adicionar(yt, som, v["id"])
+
+if __name__ == "__main__":
+    main()

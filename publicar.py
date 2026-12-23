@@ -86,6 +86,11 @@ def main():
         print("Miniatura enviada")
     except Exception as e:
         print("Miniatura nao enviada:", e)
+    try:
+        import playlists
+        playlists.adicionar(yt, som, resposta["id"])
+    except Exception as e:
+        print("Playlist nao atualizada:", e)
     print("Publicado:" if publico else "Agendado:" if agendar else "Teste privado:", titulo, "https://youtu.be/" + resposta["id"])
 
 if __name__ == "__main__":

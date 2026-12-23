@@ -47,7 +47,13 @@ SONS.update({
    "Classic white noise to help mask distractions.", ["white noise", "white noise for sleep"]),
  "f528": _novo("528 Hz", "🌙", "Soft Ambient Tone for Sleep", "A warm tone for a slow, quiet night. 🌙",
    "A gentle 528 Hz ambient drone for winding down.", ["528 hz", "sleep tone"]),
- "f174": _novo("174 Hz", "🌌", "Deep Low Tone for Sleep", "Sink into a deep, low hum. 🌌",
+ "f285": _novo("285 Hz", "💧", "Calm Low Tone for Sleep", "Let a calm, steady tone carry the night. 💧",
+   "A soft 285 Hz ambient drone for resting.", ["285 hz", "sleep tone"]),
+"f396": _novo("396 Hz", "🕯️", "Warm Mellow Tone for Sleep", "Dim the lights and settle into a mellow tone. 🕯️",
+   "A warm 396 Hz ambient drone for unwinding.", ["396 hz", "sleep tone"]),
+"f639": _novo("639 Hz", "🍃", "Gentle Airy Tone for Sleep", "A gentle tone for a peaceful night. 🍃",
+   "A gentle 639 Hz ambient drone for drifting off.", ["639 hz", "sleep tone"]),
+"f174": _novo("174 Hz", "🌌", "Deep Low Tone for Sleep", "Sink into a deep, low hum. 🌌",
    "A soft 174 Hz ambient drone for falling asleep.", ["174 hz", "low frequency sleep"]),
 })
 def _binaural(nome, emoji, onda, texto, puro=True):
@@ -65,9 +71,9 @@ SONS.update({
     "delta_mix": _binaural("DELTA WAVES", "🌌", "delta", "A slow 2 Hz beat.", puro=False),
     "teta_mix": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz beat for drifting off.", puro=False),
 })
-RODIZIO = ["chuva", "marrom", "teta", "mar", "f432", "trovao", "deltamar", "grilos", "f528",
-           "rosa", "delta_mix", "barraca", "delta", "f174", "ventilador", "teta_mix", "carro",
-           "violeta", "vento", "branco"]
+RODIZIO = ["chuva", "f285", "marrom", "teta", "mar", "f396", "trovao", "deltamar", "grilos", "f639",
+           "rosa", "f528", "barraca", "delta_mix", "ventilador", "f174", "carro", "delta",
+           "violeta", "f432", "vento", "teta_mix", "branco"]
 ESTREIA_DIARIA = dt.date(2026, 12, 24)
 
 def descricao(som):

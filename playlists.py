@@ -15,10 +15,14 @@ PLAYLISTS = {   # playlist: (inicios de titulo, nome)
     "natureza": (("NIGHT CRICKETS", "NIGHT WIND"), "Night Nature Sounds 🌙 10 Hours Black Screen"),
     "branco":  (("WHITE NOISE", "FAN NOISE"), "White & Fan Noise 🤍 10 Hours Black Screen"),
     "binaural": (("DELTA WAVES", "THETA WAVES", "DEEP DELTA"), "Binaural Sync for Sleep 🎧 10 Hours Black Screen"),
-    "tons":    (("528 Hz", "174 Hz"), "Sleep Tones 🌌 10 Hours Black Screen"),
+    "f174": (("174 Hz",), "174 Hz 🌌 10 Hours Black Screen"),
+    "f285": (("285 Hz",), "285 Hz 💧 10 Hours Black Screen"),
+    "f396": (("396 Hz",), "396 Hz 🕯️ 10 Hours Black Screen"),
+    "f528": (("528 Hz",), "528 Hz 🌙 10 Hours Black Screen"),
+    "f639": (("639 Hz",), "639 Hz 🍃 10 Hours Black Screen"),
 }
 FAMILIA = {"barraca": "chuva", "carro": "chuva", "grilos": "natureza", "vento": "natureza",
-           "ventilador": "branco", "f528": "tons", "f174": "tons",
+           "ventilador": "branco", 
            "delta": "binaural", "teta": "binaural", "deltamar": "binaural",
            "delta_mix": "binaural", "teta_mix": "binaural"}
 

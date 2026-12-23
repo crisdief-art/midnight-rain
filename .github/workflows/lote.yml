@@ -1,12 +1,17 @@
-name: estreia
+name: lote
 on:
   push:
     branches: [main]
-    paths: ["estreia.txt"]
+    paths: ["lote.txt"]
 jobs:
-  estreia:
+  lote:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        som: [chuva, trovao, marrom, rosa, mar, f432]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,7 +22,7 @@ jobs:
       - run: python publicar.py
         env:
           HORAS: "10"
-          SOM: violeta
+          SOM: ${{ matrix.som }}
           MODO: publico
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

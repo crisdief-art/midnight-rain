@@ -37,6 +37,31 @@ def bloco_violeta(rng):
     n = BLOCO + FADE
     return np.stack([ruido(rng, n, 1.0, 100, 15000) * 0.045 for _ in range(2)], axis=1)
 
+def camadas(rng, amp, incl, baixo, alto):
+    return np.stack([ruido(rng, BLOCO + FADE, incl, baixo, alto) * amp for _ in range(2)], axis=1)
+
+def trovoes(rng, b):
+    """Trovao distante e suave, de vez em quando."""
+    if rng.random() < 0.18:
+        d = int(SR * rng.uniform(4, 7)); i = int(rng.integers(0, BLOCO - d)); t = np.arange(d) / SR
+        env = (1 - np.exp(-t * 3)) * np.exp(-t * rng.uniform(0.6, 1.0)) * np.minimum(1, (d / SR - t))
+        ronco = np.stack([ruido(rng, d, -1.2, 25, 220) for _ in range(2)], axis=1)
+        b[i:i+d] += ronco * env[:, None] * rng.uniform(0.08, 0.16)
+    return b
+
+def moldar(out, k, som):
+    """Efeitos continuos, calculados pelo tempo absoluto (sem emendas)."""
+    t = k / SR
+    if som == "mar":
+        onda = (0.5 - 0.5 * np.cos(2*np.pi*t/9)) ** 2
+        onda2 = (0.5 - 0.5 * np.cos(2*np.pi*t/14 + 1.7)) ** 2
+        out *= (0.25 + 0.7 * onda + 0.35 * onda2)[:, None]
+    if som == "f432":
+        pulso = 0.8 + 0.2 * np.sin(2*np.pi*0.05*t)
+        tom = (0.050*np.sin(2*np.pi*432*t) + 0.040*np.sin(2*np.pi*216*t) + 0.030*np.sin(2*np.pi*108*t))
+        out += (tom * pulso)[:, None]
+    return out
+
 def gerar_audio(caminho, segundos, seed, som="chuva"):
     rng = np.random.default_rng(seed)
     perfil = dict(brilho=rng.uniform(4500, 8000), grave=rng.uniform(0.04, 0.08),
@@ -48,14 +73,25 @@ def gerar_audio(caminho, segundos, seed, som="chuva"):
     while feito < total:
         if som == "violeta":
             b = bloco_violeta(rng)
+        elif som == "marrom":
+            b = camadas(rng, 0.10, -1.0, 25, 6000)
+        elif som == "rosa":
+            b = camadas(rng, 0.065, -0.5, 30, 14000)
+        elif som == "mar":
+            b = camadas(rng, 0.085, -0.75, 40, 5000)
+        elif som == "f432":
+            b = camadas(rng, 0.012, -0.5, 60, 4000)
         else:
             forca = float(np.clip(forca + rng.normal(0, 0.03), 0.75, 1.2))  # chuva varia devagar
             b = bloco(rng, perfil) * forca
+            if som == "trovao":
+                b = trovoes(rng, b)
         if cauda is not None:
             b[:FADE] = b[:FADE] * np.sin(fase) + cauda * np.cos(fase)
         cauda = b[BLOCO:].copy()
         out = b[:min(BLOCO, total - feito)].copy()
         k = np.arange(feito, feito + len(out))
+        out = moldar(out, k, som)
         out *= np.clip(np.minimum(k / (SR*5), (total - k) / (SR*10)), 0, 1)[:, None]
         ff.stdin.write((np.clip(out, -1, 1) * 32767).astype("<i2").tobytes())
         feito += len(out)
@@ -92,37 +128,91 @@ def espectro(d, t, base, altura):
             d.rounded_rectangle([x, base - h - 6, x + 9, base], radius=4,
                                 fill=tuple(int(c * (0.45 + 0.55 * frac)) for c in VIOLETA))
 
-def capa(saida):
-    img = Image.new("RGB", (W, H), (14, 6, 32)); d = ImageDraw.Draw(img)
-    espectro(d, 0, 700, 430)
-    logo = Image.open(io.BytesIO(base64.b64decode(LOGO))).convert('RGBA')
-    k = 270 / logo.height
-    logo = logo.resize((int(logo.width * k), 270), Image.LANCZOS)
+TEMAS = {   # nome na tela, cor de fundo, cor do desenho
+    "chuva":   ("GENTLE RAIN",   (8, 14, 28),  (95, 135, 200)),
+    "trovao":  ("THUNDER STORM", (10, 9, 20),  (170, 185, 255)),
+    "marrom":  ("BROWN NOISE",   (28, 15, 8),  (170, 105, 55)),
+    "rosa":    ("PINK NOISE",    (30, 8, 22),  (255, 105, 170)),
+    "mar":     ("OCEAN WAVES",   (4, 18, 30),  (50, 150, 180)),
+    "f432":    ("432 HZ",        (6, 24, 22),  (70, 215, 180)),
+    "violeta": ("VIOLET NOISE",  (14, 6, 32),  VIOLETA),
+}
+
+def cena(d, som, t, gotas, miniatura=False):
+    """Desenho de fundo que remete ao som escolhido."""
+    cor = TEMAS[som][2]
+    escura = tuple(c // 2 for c in cor)
+    if som == "violeta":
+        espectro(d, t, 700 if miniatura else 600, 430 if miniatura else 420)
+    if som in ("chuva", "trovao"):
+        for x, y, c, v in gotas:
+            yy = (y + v * t) % H
+            d.line([(x, yy), (x - 4, yy + c)], fill=escura, width=2 if miniatura else 1)
+    if som == "trovao":
+        for cx in (90, 210, 330, 950, 1070, 1190):
+            d.ellipse([cx - 110, -60, cx + 110, 75 + (cx // 10) % 25], fill=(38, 40, 62))
+        brilho = tuple(int(c * (0.8 + 0.2 * np.sin(t * 1.3))) for c in cor)
+        for x0 in (175, 1105):
+            pts = [(x0, 90), (x0 - 40, 230), (x0 + 5, 230), (x0 - 55, 420), (x0 + 55, 200), (x0 + 8, 200), (x0 + 48, 90)]
+            d.polygon(pts, fill=brilho)
+    if som in ("marrom", "rosa"):
+        freq, vel = (0.022, 0.8) if som == "marrom" else (0.055, 1.6)
+        for lado, x0 in enumerate((30, 980)):
+            for j in range(7):
+                base = 190 + j * 70
+                pts = [(x0 + x, base + 24 * np.sin(x * freq + t * vel + j + lado)) for x in range(0, 271, 6)]
+                d.line(pts, fill=cor if j % 2 == 0 else escura, width=9 if som == "marrom" else 5, joint="curve")
+    if som == "mar":
+        d.ellipse([90, 80, 230, 220], fill=(225, 232, 240))
+        d.ellipse([130, 65, 270, 205], fill=TEMAS[som][1])
+        for j, y0 in enumerate((662, 682, 702)):
+            pts = [(x, y0 + 10 * np.sin(x * 0.03 + t * 1.2 + j * 2)) for x in range(0, W + 9, 8)]
+            d.polygon(pts + [(W, H), (0, H)], fill=tuple(int(c * (0.45 + 0.22 * j)) for c in cor))
+        for lado, x0 in enumerate((40, 1000)):
+            for j in range(4):
+                pts = [(x0 + x, 380 + j * 62 + 14 * np.sin(x * 0.045 + t * 1.1 + j + lado)) for x in range(0, 241, 6)]
+                d.line(pts, fill=escura, width=4, joint="curve")
+    if som == "f432":
+        for cx in (160, 1120):
+            for j in range(6):
+                r = 18 + (j * 24 + t * 10) % 144
+                forca = 1 - r / 190
+                d.ellipse([cx - r, 360 - r, cx + r, 360 + r], outline=tuple(int(c * forca) for c in cor), width=4)
+
+def chover(seed):
+    r = random.Random(seed)
+    return [(r.randrange(W), r.randrange(H), r.randrange(12, 45), r.randrange(220, 520)) for _ in range(260)]
+
+def abrir_logo(altura=None):
+    logo = Image.open(io.BytesIO(base64.b64decode(LOGO))).convert("RGBA")
+    if altura:
+        logo = logo.resize((int(logo.width * altura / logo.height), altura), Image.LANCZOS)
+    return logo
+
+def capa(saida, som, seed):
+    nome, fundo, _ = TEMAS[som]
+    img = Image.new("RGB", (W, H), fundo); d = ImageDraw.Draw(img)
+    cena(d, som, 1.0, chover(seed), miniatura=True)
+    logo = abrir_logo(270)
     img.paste(logo, ((W - logo.width) // 2, 20), logo)
-    for texto, y, tam in (("VIOLET", 370, 120), ("NOISE", 500, 120), ("10 HOURS", 610, 56), ("BLACK SCREEN", 675, 38)):
-        d.text((W/2, y), texto, font=fonte(tam), fill=AMBAR, anchor="mm", stroke_width=3, stroke_fill=(14, 6, 32))
+    a, b = nome.split(" ", 1)
+    for texto, y, tam in ((a, 370, 118), (b, 498, 118), ("10 HOURS", 610, 56), ("BLACK SCREEN", 672, 38)):
+        d.text((W/2, y), texto, font=fonte(tam), fill=AMBAR, anchor="mm", stroke_width=3, stroke_fill=fundo)
     img.save(saida, quality=92)
 
 def gerar_video(tmp, segundos, seed, som="chuva"):
-    r = random.Random(seed)
-    cor = r.choice([(8, 12, 22), (12, 10, 22), (6, 16, 20), (14, 12, 18)])
-    logo = Image.open(io.BytesIO(base64.b64decode(LOGO))).convert('RGBA')
-    gotas = [(r.randrange(W), r.randrange(H), r.randrange(12, 45), r.randrange(220, 520)) for _ in range(260)]
+    nome, fundo, _ = TEMAS[som]
+    logo, gotas = abrir_logo(), chover(seed)
     intro = min(INTRO, int(segundos))
     for q in range(intro * FPS):
         t = q / FPS
-        img = Image.new("RGB", (W, H), (14, 6, 32) if som == "violeta" else cor); d = ImageDraw.Draw(img)
-        if som == "violeta":
-            espectro(d, t, 600, 420)
-        for x, y, c, v in (gotas if som == "chuva" else []):
-            yy = (y + v * t) % H
-            d.line([(x, yy), (x - 2, yy + c)], fill=(62, 70, 92), width=1)
+        img = Image.new("RGB", (W, H), fundo); d = ImageDraw.Draw(img)
+        cena(d, som, t, gotas)
         resta = int(np.ceil(intro - t))
-        img.paste(logo, ((W - logo.width) // 2, 20 if som == "violeta" else 50), logo)
-        if som == "violeta":
-            d.text((W/2, 392), "VIOLET NOISE", font=fonte(46), fill=AMBAR, anchor="mm")
-        d.text((W/2, 440 if som == "violeta" else 413), "BLACK SCREEN IN", font=fonte(24), fill=AMBAR, anchor="mm")
-        d.text((W/2, 500 if som == "violeta" else 465), f"{resta//60}:{resta%60:02d}", font=fonte(84), fill=AMBAR, anchor="mm")
+        img.paste(logo, ((W - logo.width) // 2, 20), logo)
+        d.text((W/2, 392), nome, font=fonte(46), fill=AMBAR, anchor="mm", stroke_width=2, stroke_fill=fundo)
+        d.text((W/2, 440), "BLACK SCREEN IN", font=fonte(24), fill=AMBAR, anchor="mm")
+        d.text((W/2, 500), f"{resta//60}:{resta%60:02d}", font=fonte(84), fill=AMBAR, anchor="mm")
         d.text((W/2, 585), "May you rest with ease and wake in peace.", font=fonte(30), fill=AMBAR, anchor="mm")
         d.text((W/2, 630), "Good night.", font=fonte(30), fill=AMBAR, anchor="mm")
         img.save(os.path.join(tmp, f"i{q:05d}.png"))
@@ -146,10 +236,10 @@ if __name__ == "__main__":
     a.add_argument("--horas", type=float, default=10)
     a.add_argument("--seed", type=int, default=1, help="mude a cada video")
     a.add_argument("--saida", default="midnight_rain.mp4")
-    a.add_argument("--som", choices=["chuva", "violeta"], default="chuva")
+    a.add_argument("--som", choices=list(TEMAS), default="chuva")
     a.add_argument("--capa", help="salva a miniatura neste arquivo")
     o = a.parse_args()
-    if o.capa and o.som == "violeta": capa(o.capa)
+    if o.capa: capa(o.capa, o.som, o.seed)
     seg = int(o.horas * 3600)
     tmp = tempfile.mkdtemp()
     try:

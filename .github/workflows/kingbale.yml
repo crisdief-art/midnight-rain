@@ -1,0 +1,22 @@
+name: kingbale
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["kingbale/disparo.txt"]
+permissions:
+  contents: read
+jobs:
+  banner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install google-api-python-client google-auth
+      - run: python kingbale/banner.py
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_KINGBALE: ${{ secrets.YT_REFRESH_TOKEN_KINGBALE }}

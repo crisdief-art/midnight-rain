@@ -77,7 +77,7 @@ SONS.update({
     "delta_mix": _binaural("DELTA WAVES", "🌌", "delta", "A slow 2 Hz beat.", puro=False),
     "teta_mix": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz beat for drifting off.", puro=False),
 })
-RODIZIO = ["chuva", "marrom", "teta", "mar", "f396", "trovao", "deltamar", "grilos", "f639",
+RODIZIO = ["chuva", "teta", "marrom", "mar", "f396", "trovao", "deltamar", "grilos", "f639",
            "rosa", "f528", "barraca", "delta_mix", "ventilador", "f174", "carro", "delta",
            "violeta", "f432", "vento", "teta_mix", "branco",
            "f741", "f777", "f888", "f285"]

@@ -4,9 +4,9 @@ on:
     branches: [main]
     paths: ["tela/**"]
 jobs:
-  tela:
+  tela:   # gera 10 horas e confere a tela preta; nao publica nada
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,11 +14,10 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: pip install numpy pillow google-api-python-client google-auth
-      - run: python tela/gerar.py
-      - run: python tela/medir.py
-      - run: python tela/enviar.py
-        if: contains(github.event.head_commit.message, '[enviar]')
+      - run: python tela/listar.py
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - run: time python midnight_rain.py --horas 10 --seed 9 --som f432 --saida video.mp4 --capa capa.jpg
+      - run: python tela/medir.py video.mp4

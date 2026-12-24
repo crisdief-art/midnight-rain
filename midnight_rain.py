@@ -148,9 +148,14 @@ def fonte(tam):
         except OSError: pass
     return ImageFont.load_default(tam)
 
-def codificar(padrao, saida):
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", padrao,
-        "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", "-g", str(FPS*10), saida], check=True)
+# Tela preta aprovada na TV em 24/12/2026: preto reforcado (Y=8), 1080p e 30 quadros/s.
+# Com o preto comum (Y=16) ou 2 quadros/s a luz da TV oscilava ou ficava acesa. NAO MUDAR.
+FPS_V, PRETO = 30, 8
+
+def codificar(entrada, filtro, saida):
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *entrada, "-vf", filtro,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS_V), "-g", str(FPS_V*2),
+        "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", saida], check=True)
 
 VIOLETA = (150, 90, 255)
 
@@ -288,14 +293,14 @@ def gerar_video(tmp, segundos, seed, som="chuva"):
         d.text((W/2, 630), "Good night.", font=fonte(30), fill=AMBAR, anchor="mm")
         img.save(os.path.join(tmp, f"i{q:05d}.png"))
     partes = [os.path.join(tmp, "intro.mp4")]
-    codificar(os.path.join(tmp, "i%05d.png"), partes[0])
+    codificar(["-framerate", str(FPS), "-i", os.path.join(tmp, "i%05d.png")],
+        f"fps={FPS_V},scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,fade=t=out:st={max(intro-1, 0)}:d=1", partes[0])
     resto = int(segundos) - intro
-    preto = Image.new("RGB", (W, H), "black")
     for nome, dur, vezes in [("preto", 600, resto // 600), ("fim", resto % 600, 1)]:
         if dur and vezes:
-            for q in range(dur * FPS): preto.save(os.path.join(tmp, f"{nome}{q:05d}.png"))
             arq = os.path.join(tmp, nome + ".mp4")
-            codificar(os.path.join(tmp, nome + "%05d.png"), arq)
+            codificar(["-f", "lavfi", "-t", str(dur), "-i", f"color=black:s=1920x1080:r={FPS_V}"],
+                f"format=yuv420p,lutyuv=y={PRETO}:u=128:v=128", arq)
             partes += [arq] * vezes
     lista = os.path.join(tmp, "lista.txt")
     with open(lista, "w") as f:

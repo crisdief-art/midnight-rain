@@ -1,8 +1,9 @@
 name: publicar
 on:
   schedule:
-    - cron: "23 11 * * *"   # 08:23 em Brasilia
-    - cron: "30 22 * * *"   # 19:30: reserva, so se o envio da manha falhou
+    - cron: "17 0 * * *"    # 21:17 em Brasilia: envia o video que estreia as 16:00 do dia seguinte
+    - cron: "7 14 * * *"    # 11:07: reserva, so se o envio da noite falhou (estreia as 16:00 de hoje)
+    - cron: "30 22 24 12 *" # 24/12 19:30: ultima reserva do horario antigo
   push:
     branches: [main]
     paths: ["teste.txt"]
@@ -20,13 +21,13 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - name: Reserva so roda se a manha falhou
-        if: github.event.schedule == '30 22 * * *'
+      - name: Reserva so roda se o envio principal falhou
+        if: github.event.schedule == '7 14 * * *' || github.event.schedule == '30 22 24 12 *'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           OK=$(gh run list -w publicar -e schedule --created "$(date -u +%F)" --json conclusion -q '[.[]|select(.conclusion=="success")]|length')
-          if [ "$OK" = "0" ]; then echo "REPOR=1" >> "$GITHUB_ENV"; else echo "PULAR=1" >> "$GITHUB_ENV"; fi
+          if [ "$OK" != "0" ]; then echo "PULAR=1" >> "$GITHUB_ENV"; elif [ "${{ github.event.schedule }}" = "30 22 24 12 *" ]; then echo "REPOR=1" >> "$GITHUB_ENV"; fi
       - uses: actions/setup-python@v5
         if: env.PULAR != '1'
         with:

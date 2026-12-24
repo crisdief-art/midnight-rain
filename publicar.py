@@ -116,8 +116,6 @@ def main():
         publico, quando = True, agora
     som = os.environ.get("SOM") or RODIZIO[(quando.date() - ESTREIA_DIARIA).days % len(RODIZIO)]
     titulo, _, _, tags = SONS[som]
-    if not publico:
-        titulo = f"{titulo[:90]} | {quando:%b %d}"
     cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],
         client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token")
     yt = build("youtube", "v3", credentials=cred)
@@ -145,7 +143,7 @@ def main():
         playlists.adicionar(yt, som, resposta["id"])
     except Exception as e:
         print("Playlist nao atualizada:", e)
-    print("Publicado:" if publico else "Agendado:" if agendar else "Teste privado:", titulo, "https://youtu.be/" + resposta["id"])
+    print("Publicado:" if publico else "Agendado:" if agendar else "Teste privado:", titulo, f"(estreia {quando:%d/%m})", "https://youtu.be/" + resposta["id"])
 
 if __name__ == "__main__":
     main()

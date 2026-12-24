@@ -153,9 +153,18 @@ def fonte(tam):
 FPS_V, PRETO = 30, 8
 
 def codificar(entrada, filtro, saida):
-    subprocess.run(["ffmpeg", "-y", "-v", "error", *entrada, "-vf", filtro,
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS_V), "-g", str(FPS_V*2),
-        "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", saida], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *entrada, "-vf",
+        filtro + ",setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS_V), "-g", str(FPS_V*2), saida], check=True)
+
+def conferir_preto(arquivo, inicio):
+    """Trava: para tudo se a tela preta nao for a aprovada na TV."""
+    b = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(inicio), "-i", arquivo, "-map", "0:v", "-frames:v", "90",
+        "-f", "rawvideo", "-pix_fmt", "yuv420p", "-"], capture_output=True, check=True).stdout
+    q = np.frombuffer(b, np.uint8).reshape(-1, 1920*1080*3//2)
+    y, cor = q[:, :1920*1080], q[:, 1920*1080:]
+    if len(q) < 30 or y.max() > PRETO + 2 or cor.min() < 126 or cor.max() > 130 or (q != q[0]).any():
+        raise SystemExit(f"Tela preta fora do padrao em {inicio}s (Y {y.min()}-{y.max()}, cor {cor.min()}-{cor.max()}). Nada sera publicado.")
+    print("Tela preta conferida em", inicio, "s: Y", y.max())
 
 VIOLETA = (150, 90, 255)
 
@@ -299,8 +308,10 @@ def gerar_video(tmp, segundos, seed, som="chuva"):
     for nome, dur, vezes in [("preto", 600, resto // 600), ("fim", resto % 600, 1)]:
         if dur and vezes:
             arq = os.path.join(tmp, nome + ".mp4")
-            codificar(["-f", "lavfi", "-t", str(dur), "-i", f"color=black:s=1920x1080:r={FPS_V}"],
-                f"format=yuv420p,lutyuv=y={PRETO}:u=128:v=128", arq)
+            bruto = os.path.join(tmp, "preto.yuv")   # quadro pronto: nenhum conversor de cor mexe nele
+            with open(bruto, "wb") as f: f.write(bytes([PRETO]) * (1920*1080) + bytes([128]) * (1920*1080//2))
+            codificar(["-stream_loop", "-1", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-video_size", "1920x1080",
+                "-framerate", str(FPS_V), "-t", str(dur), "-i", bruto], "null", arq)
             partes += [arq] * vezes
     lista = os.path.join(tmp, "lista.txt")
     with open(lista, "w") as f:
@@ -324,6 +335,8 @@ if __name__ == "__main__":
         lista = gerar_video(tmp, seg, o.seed, o.som)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lista,
             "-i", audio, "-c", "copy", "-t", str(seg), "-movflags", "+faststart", o.saida], check=True)
+        if seg > INTRO + 10:
+            for t in (INTRO, seg // 2, seg - 6): conferir_preto(o.saida, max(t, INTRO))
         print("Pronto:", o.saida)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

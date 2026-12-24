@@ -18,3 +18,4 @@ for t in [90.0, 100, 685, 1290, d*.25, d*.5, d*.75, d-12]:
     bom = k > 200 and hi <= 10 and cl >= 126 and ch <= 130 and mud == 0; ok &= bom
     print('CONFERE' if bom else 'PROBLEMA', 'em', round(t), 's: quadros', k, 'Y', lo, hi, 'cor', cl, ch, 'mudancas', mud)
 print('RESULTADO', 'OK' if ok else 'FALHOU'); sys.exit(not ok)
+# Thu Dec 24 04:16:37 -03 2026

@@ -43,6 +43,16 @@ SONS.update({
    "Slow gusts that rise and fade through the night.", ["wind sounds", "wind for sleeping"]),
  "ventilador": _novo("FAN NOISE", "🌀", "Steady Fan Sound for Sleep", "That familiar hum that switches the world off. 🌀",
    "A steady fan-like sound, all night, without the draft.", ["fan noise", "fan sound for sleeping"]),
+ "lareira": _novo("COZY FIREPLACE", "🔥", "Cozy Fire Sounds for Deep Sleep", "Pull up a blanket by the warm, crackling fire. 🔥",
+   "Soft embers and gentle wood crackles all night long.", ["fireplace sounds", "crackling fire", "fireplace for sleeping"]),
+ "riacho": _novo("FOREST STREAM", "🏞️", "Flowing Water Sounds for Deep Sleep", "A quiet stream running through a sleeping forest. 🏞️",
+   "Gentle flowing water with soft little bubbles.", ["stream sounds", "river sounds", "water sounds for sleeping"]),
+ "janela": _novo("RAIN ON WINDOW", "🪟", "Cozy Rain Sounds for Deep Sleep", "Rain tapping softly on the glass while you stay warm inside. 🪟",
+   "Close raindrops on a window pane all night long.", ["rain on window", "rain sounds", "rain for sleeping"]),
+ "aviao": _novo("AIRPLANE CABIN", "✈️", "Steady Jet Noise for Deep Sleep", "Seat back, lights down, cruising through the night. ✈️",
+   "The deep, steady hum of a plane cabin at cruising altitude.", ["airplane cabin noise", "airplane white noise", "jet sound for sleep"]),
+ "coracao": _novo("CALM HEARTBEAT", "❤️", "Slow Heartbeat Sounds for Deep Sleep", "A slow, steady heartbeat to calm the mind. ❤️",
+   "A soft heartbeat at a slow resting pace, with a gentle hush beneath.", ["heartbeat sounds", "heartbeat for sleep", "calming heartbeat"]),
  "verde": _novo("GREEN NOISE", "💚", "Calm Mid Sound for Deep Sleep", "The soft, natural middle of the sound spectrum. 💚",
    "Green noise sits in the gentle middle range, like a distant waterfall.", ["green noise", "green noise for sleep"]),
  "cinza": _novo("GREY NOISE", "🩶", "Balanced Sound for Sleep and Focus", "Every pitch at the same loudness to your ear. 🩶",
@@ -85,8 +95,9 @@ SONS.update({
 })
 # Alternancia (decidida em 25/12/2026): um dia o som que as pessoas mais assistem,
 # no outro uma variacao nova. Cada lista anda na sua propria ordem.
-POPULARES = ["trovao", "marrom", "f432", "chuva", "delta", "f528", "barraca", "delta_mix"]
-NOVOS = ["verde", "mar", "cinza", "f396", "azul", "deltamar", "grilos", "f639", "rosa", "teta_mix", "f174", "teta",
+POPULARES = ["trovao", "marrom", "f432", "janela", "chuva", "delta", "f528", "barraca", "delta_mix"]
+NOVOS = ["verde", "mar", "cinza", "f396", "azul", "lareira", "deltamar", "riacho", "grilos", "aviao",
+         "f639", "coracao", "rosa", "teta_mix", "f174", "teta",
          "ventilador", "f741", "carro", "f777", "vento", "violeta", "f285", "branco", "f888"]
 INICIO_ALTERNANCIA = dt.date(2026, 12, 26)   # 26/12: chuva com trovao (popular)
 

@@ -50,6 +50,30 @@ def bloco_cinza(rng):
         canais.append(x / (np.std(x) + 1e-9) * 0.075)
     return np.stack(canais, axis=1)
 
+def bloco_lareira(rng):
+    """Lareira: brasa grave e abafada, com estalos de lenha."""
+    n = BLOCO + FADE
+    b = np.stack([ruido(rng, n, -1.0, 30, 900) * 0.060 + ruido(rng, n, -0.5, 200, 4000) * 0.006
+                  for _ in range(2)], axis=1)
+    for _ in range(rng.poisson(14 * n / SR)):
+        d = int(rng.integers(40, 400)); i = int(rng.integers(0, n - d)); t = np.arange(d) / SR
+        forte = rng.uniform(0.03, 0.10) if rng.random() < 0.9 else rng.uniform(0.12, 0.22)
+        estalo = ruido(rng, max(d, 64), 0.2, 400, 9000)[:d] * np.exp(-t * rng.uniform(80, 300)) * forte
+        lado = rng.uniform(0.3, 0.7)
+        b[i:i+d, 0] += estalo * (1 - lado); b[i:i+d, 1] += estalo * lado
+    return b
+
+def bloco_riacho(rng):
+    """Riacho: agua correndo com bolhas pequenas."""
+    n = BLOCO + FADE
+    b = np.stack([ruido(rng, n, -0.4, 250, 6000) * 0.065 for _ in range(2)], axis=1)
+    for _ in range(rng.poisson(35 * n / SR)):
+        d = int(SR * rng.uniform(0.01, 0.04)); i = int(rng.integers(0, n - d)); t = np.arange(d) / SR
+        f0 = rng.uniform(350, 1100)
+        bolha = np.sin(2*np.pi*(f0*t + f0*0.5*t*t/(d/SR))) * np.exp(-t * rng.uniform(60, 150)) * rng.uniform(0.008, 0.03)
+        b[i:i+d, int(rng.integers(0, 2))] += bolha
+    return b
+
 def camadas(rng, amp, incl, baixo, alto):
     return np.stack([ruido(rng, BLOCO + FADE, incl, baixo, alto) * amp for _ in range(2)], axis=1)
 
@@ -76,6 +100,17 @@ def moldar(out, k, som):
         for freq, ritmo, fase, vol in ((4200, 1.3, 0.0, 0.060), (3700, 0.9, 0.4, 0.042), (4600, 0.7, 0.7, 0.025)):
             canto = np.clip(np.sin(2*np.pi*ritmo*t + fase*6), 0, 1) ** 4 * np.clip(np.sin(2*np.pi*24*t), 0, 1)
             out += (np.sin(2*np.pi*freq*t) * canto * vol)[:, None]
+    if som == "riacho":
+        out *= (0.85 + 0.10*np.sin(2*np.pi*0.7*t) + 0.07*np.sin(2*np.pi*1.9*t + 1))[:, None]
+    if som == "aviao":
+        out += ((0.010*np.sin(2*np.pi*115*t) + 0.006*np.sin(2*np.pi*230*t)) * (0.85 + 0.15*np.sin(2*np.pi*0.03*t)))[:, None]
+    if som == "coracao":
+        T = 60 / 62                                     # 62 batidas por minuto
+        batida = np.zeros_like(t)
+        for atraso, forca in ((0.0, 0.32), (0.28, 0.22)):  # "tum-tum"
+            p = (t - atraso) % T
+            batida += (np.sin(2*np.pi*52*p) + 0.5*np.sin(2*np.pi*104*p)) * np.exp(-p * 22) * forca
+        out += batida[:, None]
     if som == "ventilador":
         out += (0.012*np.sin(2*np.pi*100*t) + 0.006*np.sin(2*np.pi*200*t))[:, None]
     if som in BINAURAL:
@@ -106,6 +141,16 @@ def gerar_audio(caminho, segundos, seed, som="chuva"):
     while feito < total:
         if som == "violeta":
             b = bloco_violeta(rng)
+        elif som == "lareira":
+            b = bloco_lareira(rng)
+        elif som == "riacho":
+            b = bloco_riacho(rng)
+        elif som == "aviao":
+            b = camadas(rng, 0.11, -0.9, 30, 1500)
+        elif som == "coracao":
+            b = camadas(rng, 0.035, -1.2, 20, 400)
+        elif som == "janela":
+            b = bloco(rng, dict(brilho=6000, grave=0.035, gotas=60))
         elif som == "cinza":
             b = bloco_cinza(rng)
         elif som == "verde":
@@ -214,6 +259,11 @@ TEMAS.update({
     "vento":    ("NIGHT WIND",   (14, 18, 24), (150, 175, 200)),
     "ventilador": ("FAN NOISE",  (16, 18, 20), (140, 190, 200)),
     "branco":   ("WHITE NOISE",  (20, 20, 24), (215, 215, 225)),
+    "lareira":  ("COZY FIREPLACE", (26, 12, 6), (240, 140, 60)),
+    "riacho":   ("FOREST STREAM", (6, 20, 22), (90, 190, 200)),
+    "janela":   ("RAIN ON WINDOW", (8, 14, 28), (120, 160, 215)),
+    "aviao":    ("AIRPLANE CABIN", (14, 16, 24), (160, 175, 210)),
+    "coracao":  ("CALM HEARTBEAT", (26, 6, 12), (230, 90, 110)),
     "verde":    ("GREEN NOISE",  (6, 22, 12),  (90, 200, 120)),
     "cinza":    ("GREY NOISE",   (18, 18, 20), (170, 170, 180)),
     "azul":     ("BLUE NOISE",   (6, 12, 32),  (90, 140, 240)),
@@ -226,7 +276,7 @@ TEMAS.update({
     "f777":     ("777 HZ",       (24, 16, 4),  (245, 200, 90)),
     "f888":     ("888 HZ",       (22, 8, 30),  (200, 140, 235)),
 })
-DESENHO = {"verde": "rosa", "cinza": "marrom", "azul": "rosa", "barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
+DESENHO = {"lareira": "marrom", "riacho": "mar", "janela": "chuva", "aviao": "marrom", "coracao": "f432", "verde": "rosa", "cinza": "marrom", "azul": "rosa", "barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
            "ventilador": "f432", "branco": "rosa", "f528": "f432", "f174": "f432",
            "f285": "f432", "f396": "f432", "f639": "f432",
            "f741": "f432", "f777": "f432", "f888": "f432"}

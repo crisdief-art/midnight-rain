@@ -77,11 +77,17 @@ SONS.update({
     "delta_mix": _binaural("DELTA WAVES", "🌌", "delta", "A slow 2 Hz beat.", puro=False),
     "teta_mix": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz beat for drifting off.", puro=False),
 })
-RODIZIO = ["chuva", "teta", "marrom", "mar", "f396", "trovao", "deltamar", "grilos", "f639",
-           "rosa", "f528", "barraca", "delta_mix", "ventilador", "f174", "carro", "delta",
-           "violeta", "f432", "vento", "teta_mix", "branco",
-           "f741", "f777", "f888", "f285"]
-ESTREIA_DIARIA = dt.date(2026, 12, 24)
+# Alternancia (decidida em 25/12/2026): um dia o som que as pessoas mais assistem,
+# no outro uma variacao nova. Cada lista anda na sua propria ordem.
+POPULARES = ["trovao", "marrom", "f432", "chuva", "delta", "f528", "barraca", "delta_mix"]
+NOVOS = ["mar", "f396", "deltamar", "grilos", "f639", "rosa", "teta_mix", "f174", "teta",
+         "ventilador", "f741", "carro", "f777", "vento", "violeta", "f285", "branco", "f888"]
+INICIO_ALTERNANCIA = dt.date(2026, 12, 26)   # 26/12: chuva com trovao (popular)
+
+def som_do_dia(dia):
+    n = (dia - INICIO_ALTERNANCIA).days
+    lista = POPULARES if n % 2 == 0 else NOVOS
+    return lista[(n // 2) % len(lista)]
 
 def descricao(som):
     _, gancho, texto, _ = SONS[som]
@@ -114,7 +120,7 @@ def main():
     publico = os.environ.get("MODO") == "publico"
     if os.environ.get("REPOR") == "1":   # reserva da noite: publica ja o som de hoje
         publico, quando = True, agora
-    som = os.environ.get("SOM") or RODIZIO[(quando.date() - ESTREIA_DIARIA).days % len(RODIZIO)]
+    som = os.environ.get("SOM") or som_do_dia(quando.date())
     titulo, _, _, tags = SONS[som]
     cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],
         client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token")

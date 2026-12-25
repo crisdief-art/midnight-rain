@@ -37,6 +37,19 @@ def bloco_violeta(rng):
     n = BLOCO + FADE
     return np.stack([ruido(rng, n, 1.0, 100, 15000) * 0.045 for _ in range(2)], axis=1)
 
+def bloco_cinza(rng):
+    """Ruido cinza: inverso da curva A, soa igual em todas as alturas para o ouvido."""
+    n = BLOCO + FADE
+    f = np.fft.rfftfreq(n, 1 / SR); f[0] = 1
+    f2 = f * f
+    a = (12194**2 * f2**2) / ((f2 + 20.6**2) * np.sqrt((f2 + 107.7**2) * (f2 + 737.9**2)) * (f2 + 12194**2))
+    ganho = np.clip(1 / (a / a.max()), 1, 10) / (1 + (25 / f) ** 4) / (1 + (f / 14000) ** 4)
+    canais = []
+    for _ in range(2):
+        x = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * ganho, n)
+        canais.append(x / (np.std(x) + 1e-9) * 0.075)
+    return np.stack(canais, axis=1)
+
 def camadas(rng, amp, incl, baixo, alto):
     return np.stack([ruido(rng, BLOCO + FADE, incl, baixo, alto) * amp for _ in range(2)], axis=1)
 
@@ -93,6 +106,12 @@ def gerar_audio(caminho, segundos, seed, som="chuva"):
     while feito < total:
         if som == "violeta":
             b = bloco_violeta(rng)
+        elif som == "cinza":
+            b = bloco_cinza(rng)
+        elif som == "verde":
+            b = camadas(rng, 0.085, -0.2, 220, 1100)   # ruido verde: centro perto de 500 Hz
+        elif som == "azul":
+            b = camadas(rng, 0.045, 0.5, 100, 15000)   # ruido azul: sobe 3 dB por oitava
         elif som == "marrom":
             b = camadas(rng, 0.10, -1.0, 25, 6000)
         elif som == "rosa":
@@ -195,6 +214,9 @@ TEMAS.update({
     "vento":    ("NIGHT WIND",   (14, 18, 24), (150, 175, 200)),
     "ventilador": ("FAN NOISE",  (16, 18, 20), (140, 190, 200)),
     "branco":   ("WHITE NOISE",  (20, 20, 24), (215, 215, 225)),
+    "verde":    ("GREEN NOISE",  (6, 22, 12),  (90, 200, 120)),
+    "cinza":    ("GREY NOISE",   (18, 18, 20), (170, 170, 180)),
+    "azul":     ("BLUE NOISE",   (6, 12, 32),  (90, 140, 240)),
     "f528":     ("528 HZ",       (26, 20, 6),  (225, 190, 80)),
     "f174":     ("174 HZ",       (12, 10, 30), (140, 130, 235)),
     "f285":     ("285 HZ",       (6, 22, 30),  (90, 190, 225)),
@@ -204,7 +226,7 @@ TEMAS.update({
     "f777":     ("777 HZ",       (24, 16, 4),  (245, 200, 90)),
     "f888":     ("888 HZ",       (22, 8, 30),  (200, 140, 235)),
 })
-DESENHO = {"barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
+DESENHO = {"verde": "rosa", "cinza": "marrom", "azul": "rosa", "barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
            "ventilador": "f432", "branco": "rosa", "f528": "f432", "f174": "f432",
            "f285": "f432", "f396": "f432", "f639": "f432",
            "f741": "f432", "f777": "f432", "f888": "f432"}

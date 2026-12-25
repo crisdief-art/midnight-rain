@@ -43,6 +43,12 @@ SONS.update({
    "Slow gusts that rise and fade through the night.", ["wind sounds", "wind for sleeping"]),
  "ventilador": _novo("FAN NOISE", "🌀", "Steady Fan Sound for Sleep", "That familiar hum that switches the world off. 🌀",
    "A steady fan-like sound, all night, without the draft.", ["fan noise", "fan sound for sleeping"]),
+ "verde": _novo("GREEN NOISE", "💚", "Calm Mid Sound for Deep Sleep", "The soft, natural middle of the sound spectrum. 💚",
+   "Green noise sits in the gentle middle range, like a distant waterfall.", ["green noise", "green noise for sleep"]),
+ "cinza": _novo("GREY NOISE", "🩶", "Balanced Sound for Sleep and Focus", "Every pitch at the same loudness to your ear. 🩶",
+   "Grey noise is tuned to how we hear, so no part of the sound stands out.", ["grey noise", "gray noise", "gray noise for sleep"]),
+ "azul": _novo("BLUE NOISE", "💙", "Bright Clear Sound for Sleep and Focus", "A light, airy curtain of sound. 💙",
+   "Blue noise leans to the higher, airy tones. Keep the volume low.", ["blue noise", "blue noise for sleep"]),
  "branco": _novo("WHITE NOISE", "🤍", "Steady Sound to Sleep and Block Noise", "A clean wall of sound between you and the noise. 🤍",
    "Classic white noise to help mask distractions.", ["white noise", "white noise for sleep"]),
  "f528": _novo("528 Hz", "🌙", "Soft Ambient Tone for Sleep", "A warm tone for a slow, quiet night. 🌙",
@@ -80,7 +86,7 @@ SONS.update({
 # Alternancia (decidida em 25/12/2026): um dia o som que as pessoas mais assistem,
 # no outro uma variacao nova. Cada lista anda na sua propria ordem.
 POPULARES = ["trovao", "marrom", "f432", "chuva", "delta", "f528", "barraca", "delta_mix"]
-NOVOS = ["mar", "f396", "deltamar", "grilos", "f639", "rosa", "teta_mix", "f174", "teta",
+NOVOS = ["verde", "mar", "cinza", "f396", "azul", "deltamar", "grilos", "f639", "rosa", "teta_mix", "f174", "teta",
          "ventilador", "f741", "carro", "f777", "vento", "violeta", "f285", "branco", "f888"]
 INICIO_ALTERNANCIA = dt.date(2026, 12, 26)   # 26/12: chuva com trovao (popular)
 

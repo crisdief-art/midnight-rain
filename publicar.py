@@ -93,18 +93,40 @@ SONS.update({
     "delta_mix": _binaural("DELTA WAVES", "🌌", "delta", "A slow 2 Hz beat.", puro=False),
     "teta_mix": _binaural("THETA WAVES", "🔮", "theta", "A 5 Hz beat for drifting off.", puro=False),
 })
-# Alternancia (decidida em 25/12/2026): um dia o som que as pessoas mais assistem,
-# no outro uma variacao nova. Cada lista anda na sua propria ordem.
-POPULARES = ["trovao", "marrom", "f432", "janela", "chuva", "delta", "f528", "barraca", "delta_mix"]
+SONS.update({   # gravacoes reais (26/12/2026)
+ "tempestade": _novo("HEAVY STORM", "🌩️", "Real Thunder, Rain & Wind for Deep Sleep", "The storm is outside. You are safe and warm inside. 🌩️",
+   "Heavy rain, gusts of wind and rolling thunder that comes and goes all night.", ["heavy storm sounds", "thunderstorm for sleeping", "storm sounds", "rain and thunder"]),
+ "chuvaforte": _novo("HEAVY RAIN", "🌧️", "Real Downpour Sounds for Deep Sleep", "A real downpour to drown out the world. 🌧️",
+   "Dense, steady heavy rain with no thunder and no sudden sounds.", ["heavy rain", "heavy rain sounds", "rain for sleeping"]),
+ "mata": _novo("FOREST RAIN", "🌲", "Soft Outdoor Rain for Deep Sleep", "Rain in the trees and thunder far, far away. 🌲",
+   "Light rain in the open air, a little wind and a rare, distant rumble.", ["forest rain", "rain in the woods", "rain sounds for sleeping"]),
+ "trovaolonge": _novo("DISTANT THUNDER", "⚡", "Soft Rain & Far Rumbles for Deep Sleep", "The storm is leaving. Only the low rumble stays. ⚡",
+   "Soft rain with deep thunder far on the horizon, never sharp or sudden.", ["distant thunder", "soft thunder", "rain and thunder sounds"]),
+ "chuvavento": _novo("WINDY RAIN", "🌬️", "Real Rain & Wind Sounds for Deep Sleep", "Wind around the house, rain in every gust. 🌬️",
+   "Rain that rises and falls with the wind all night long.", ["rain and wind", "wind and rain sounds", "stormy night"]),
+ "nevasca": _novo("ARCTIC BLIZZARD", "❄️", "Howling Wind & Snow for Deep Sleep", "Let the blizzard howl. You are under the blankets. ❄️",
+   "Strong howling wind and blowing snow outside a warm cabin.", ["blizzard sounds", "blizzard for sleeping", "howling wind", "winter storm sounds"]),
+ "neve": _novo("SNOW STORM", "🌨️", "Soft Winter Wind for Deep Sleep", "Snow on the roof, silence in the room. 🌨️",
+   "A softer, muffled winter wind with slow gusts through the night.", ["snow storm sounds", "snowstorm for sleeping", "winter wind", "snow sounds"]),
+})
+# Escala (26/12/2026): dia sim, dia nao e dia de chuva, tempestade ou neve. Nos outros dias,
+# um som popular e uma variacao nova se revezam. O Night Studio Sleep faz o contrario: nunca coincidem.
+CHUVAS = ["trovao", "nevasca", "janela", "tempestade", "neve", "chuvaforte", "trovaolonge", "barraca", "chuvavento", "mata", "chuva", "carro"]
+POPULARES = ["marrom", "f432", "delta", "f528", "delta_mix"]
 NOVOS = ["verde", "mar", "cinza", "f396", "azul", "lareira", "deltamar", "riacho", "grilos", "aviao",
          "f639", "coracao", "rosa", "teta_mix", "f174", "teta",
-         "ventilador", "f741", "carro", "f777", "vento", "violeta", "f285", "branco", "f888"]
-INICIO_ALTERNANCIA = dt.date(2026, 12, 26)   # 26/12: chuva com trovao (popular)
+         "ventilador", "f741", "f777", "vento", "violeta", "f285", "branco", "f888"]
+INICIO_ALTERNANCIA = dt.date(2026, 12, 26)   # 26/12: chuva com trovao
 
 def som_do_dia(dia):
-    n = (dia - INICIO_ALTERNANCIA).days
-    lista = POPULARES if n % 2 == 0 else NOVOS
-    return lista[(n // 2) % len(lista)]
+    n = (dia - INICIO_ALTERNANCIA).days; v = n // 2
+    if n % 2 == 0: return CHUVAS[v % len(CHUVAS)]
+    lista = NOVOS if v % 2 == 0 else POPULARES
+    return lista[v // 2 % len(lista)]
+
+def origem(som):
+    import natureza
+    return natureza.creditos(som) if som in natureza.CENAS else "The sound is digitally generated."
 
 def descricao(som):
     _, gancho, texto, _ = SONS[som]
@@ -120,7 +142,7 @@ def descricao(som):
 
 🔔 Subscribe to Midnight Rain 777 for a new sleep sound every day.
 
-This is relaxation audio, not a medical treatment. The sound is digitally generated.
+This is relaxation audio, not a medical treatment. {origem(som)}
 
 #blackscreen #sleepsounds #10hours"""
 

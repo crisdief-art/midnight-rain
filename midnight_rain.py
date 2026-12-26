@@ -130,7 +130,12 @@ def moldar(out, k, som):
         out += (tom * pulso)[:, None]
     return out
 
+RESERVA = {"tempestade": "trovao", "trovaolonge": "trovao", "chuvaforte": "chuva", "mata": "chuva", "chuvavento": "chuva", "nevasca": "vento", "neve": "vento"}
 def gerar_audio(caminho, segundos, seed, som="chuva"):
+    import natureza
+    if som in natureza.CENAS:   # chuva, tempestade e neve: gravacoes reais (26/12/2026)
+        try: natureza.gravar(caminho, segundos, seed, som); print("Som de gravacoes reais:", som); return
+        except Exception as e: print("Gravacoes falharam, usando o som sintetizado:", e); som = RESERVA.get(som, som)
     rng = np.random.default_rng(seed)
     perfil = dict(brilho=rng.uniform(4500, 8000), grave=rng.uniform(0.04, 0.08),
                   gotas=rng.uniform(8, 30))
@@ -276,7 +281,16 @@ TEMAS.update({
     "f777":     ("777 HZ",       (24, 16, 4),  (245, 200, 90)),
     "f888":     ("888 HZ",       (22, 8, 30),  (200, 140, 235)),
 })
-DESENHO = {"lareira": "marrom", "riacho": "mar", "janela": "chuva", "aviao": "marrom", "coracao": "f432", "verde": "rosa", "cinza": "marrom", "azul": "rosa", "barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
+TEMAS.update({   # chuva e neve com gravacoes reais
+    "tempestade":  ("HEAVY STORM",     (8, 8, 22),   (125, 130, 240)),
+    "chuvaforte":  ("HEAVY RAIN",      (6, 14, 30),  (70, 140, 235)),
+    "mata":        ("FOREST RAIN",     (6, 20, 14),  (95, 200, 150)),
+    "trovaolonge": ("DISTANT THUNDER", (14, 10, 26), (175, 140, 235)),
+    "chuvavento":  ("WINDY RAIN",      (8, 18, 24),  (100, 185, 205)),
+    "nevasca":     ("ARCTIC BLIZZARD", (12, 18, 28), (95, 175, 255)),
+    "neve":        ("SNOW STORM",      (16, 18, 26), (135, 160, 250)),
+})
+DESENHO = {"tempestade": "trovao", "trovaolonge": "trovao", "chuvaforte": "chuva", "mata": "chuva", "chuvavento": "chuva", "nevasca": "marrom", "neve": "marrom", "lareira": "marrom", "riacho": "mar", "janela": "chuva", "aviao": "marrom", "coracao": "f432", "verde": "rosa", "cinza": "marrom", "azul": "rosa", "barraca": "chuva", "carro": "chuva", "grilos": "f432", "vento": "marrom",
            "ventilador": "f432", "branco": "rosa", "f528": "f432", "f174": "f432",
            "f285": "f432", "f396": "f432", "f639": "f432",
            "f741": "f432", "f777": "f432", "f888": "f432"}

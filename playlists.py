@@ -5,8 +5,12 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 PLAYLISTS = {   # playlist: (inicios de titulo, nome)
-    "chuva":   (("GENTLE RAIN", "RAIN ON A TENT", "RAIN IN A CAR"), "Gentle Rain Sounds 🌧️ 10 Hours Black Screen"),
-    "trovao":  (("THUNDERSTORM",), "Thunderstorm Sounds ⛈️ 10 Hours Black Screen"),
+    "chuva":   (("GENTLE RAIN", "RAIN ON A TENT", "RAIN IN A CAR", "FOREST RAIN"), "Gentle Rain Sounds 🌧️ 10 Hours Black Screen"),
+    "trovao":  (("THUNDERSTORM", "DISTANT THUNDER"), "Thunderstorm Sounds ⛈️ 10 Hours Black Screen"),
+    "tempestade": (("HEAVY STORM",), "Heavy Storm Sounds 🌩️ 10 Hours Black Screen"),
+    "chuvaforte": (("HEAVY RAIN",), "Heavy Rain Sounds 🌧️ 10 Hours Black Screen"),
+    "chuvavento": (("WINDY RAIN",), "Rain and Wind Sounds 🌬️ 10 Hours Black Screen"),
+    "nevasca": (("ARCTIC BLIZZARD", "SNOW STORM"), "Blizzard & Snow Storm Sounds ❄️ 10 Hours Black Screen"),
     "marrom":  (("BROWN NOISE",),  "Brown Noise 🤎 10 Hours Black Screen"),
     "rosa":    (("PINK NOISE",),   "Pink Noise 🌸 10 Hours Black Screen"),
     "mar":     (("OCEAN WAVES",),  "Ocean Waves 🌊 10 Hours Black Screen"),
@@ -32,7 +36,7 @@ PLAYLISTS = {   # playlist: (inicios de titulo, nome)
     "f888": (("888 Hz",), "888 Hz 🔮 10 Hours Black Screen"),
     "f639": (("639 Hz",), "639 Hz 🍃 10 Hours Black Screen"),
 }
-FAMILIA = {"barraca": "chuva", "carro": "chuva", "grilos": "natureza", "vento": "natureza",
+FAMILIA = {"mata": "chuva", "trovaolonge": "trovao", "neve": "nevasca", "barraca": "chuva", "carro": "chuva", "grilos": "natureza", "vento": "natureza",
            "ventilador": "branco", 
            "delta": "binaural", "teta": "binaural", "deltamar": "binaural",
            "delta_mix": "binaural", "teta_mix": "binaural"}

@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf8><style>
+*{margin:0}body{background:#000;width:1920px;height:1080px;overflow:hidden;font-family:Lora,serif;color:#f0b765;text-align:center}
+canvas{position:absolute;inset:0}.o{position:absolute;left:0;right:0;text-shadow:0 0 34px rgba(240,160,60,.45),0 2px 10px #000}
+#n{top:92px;font-size:104px;letter-spacing:.06em}#p{top:240px;font-size:38px;font-style:italic;color:#e3bd86}
+#l{bottom:158px;font-size:32px;letter-spacing:.05em;color:#e3bd86}#c{bottom:58px;font-size:76px;font-variant-numeric:lining-nums tabular-nums}
+</style>
+
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(1920,1080);document.body.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(38,16/9,.1,200);
+const env=`uniform float K,A;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5;}vec3 env(vec3 d){float h=clamp(d.y,0.,1.);
+ vec3 c=K*vec3(mix(.044,.010,pow(h,.45)));
+ vec3 m=normalize(vec3(0.,.30,-1.));float a=max(dot(normalize(d),m),0.);
+ c+=A*vec3(1.,.58,.22)*(pow(a,900.)*2.2+pow(a,60.)*.24+pow(a,9.)*.028);return c;}`;
+// impactos: x,z,tempo,força
+const L=12,D=[[0,0,1.7,1],[0,0,2.65,.42],[0,0,7.7,1],[0,0,8.65,.42]];
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<24;i++){const z=-1-rnd()*13;D.push([(rnd()-.5)*(9-z*.9),z,i*.5,.2+.12*rnd()])}
+const U={K:{value:1},A:{value:1},t:{value:0},D:{value:D.map(d=>new T.Vector4(...d))}};
+const wave=`uniform float t;uniform vec4 D[${D.length}];
+ float W(vec2 p){float h=.006*sin(p.x*1.7+t*0.5235988)*sin(p.y*2.1-t*0.5235988)+.003*sin(p.x*4.1-p.y*3.+t*1.0471976);
+ for(int i=0;i<${D.length};i++){float a=mod(t-D[i].z,12.);if(a>5.6)continue;float vv=1.-smoothstep(4.2,5.6,a);float r=distance(p,D[i].xy),f=r-a*1.15,w=.22+.2*a;
+ if(abs(f)>3.*w)continue;h+=D[i].w*.095*sin(f*15./(1.+.22*a))*exp(-f*f/(w*w))*exp(-a*.62)/(1.+r*.55)*smoothstep(0.,.12,a)*vv;}return h;}`;
+const g=new T.PlaneGeometry(60,40,2,2);g.rotateX(-Math.PI/2);
+S.add(new T.Mesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+fragmentShader:wave+env+`varying vec3 w;void main(){float e=.012;float h=W(w.xz);vec3 n=normalize(vec3(h-W(w.xz+vec2(e,0.)),e,h-W(w.xz+vec2(0.,e))));
+ vec3 v=normalize(w-cameraPosition),r=reflect(v,n);r.y=abs(r.y);float F=.04+.96*pow(1.-max(dot(-v,n),0.),4.);
+ vec3 c=K*vec3(.016)+env(r)*(F*1.15+.16);float d=length(w-cameraPosition);c=mix(c,env(normalize(vec3(v.x,.01,v.z))),smoothstep(12.,26.,d));
+ gl_FragColor=vec4(pow(c,vec3(1./2.2))+hs(gl_FragCoord.xy)/255.,1.);}`})));
+const sky=new T.Mesh(new T.SphereGeometry(90,48,24),new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthWrite:false,vertexShader:`varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:env+`varying vec3 w;void main(){vec3 d=normalize(w);d.y=max(d.y,0.01);gl_FragColor=vec4(pow(env(d),vec3(1./2.2))+hs(gl_FragCoord.xy)/255.,1.);}`}));S.add(sky);
+const gm=new T.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+fragmentShader:env+`varying vec3 n,w;void main(){vec3 N=normalize(n),v=normalize(w-cameraPosition);float F=.05+.95*pow(1.-max(dot(-v,N),0.),3.);
+ vec3 q=refract(v,N,.75);q.y=-q.y;q.x=-q.x;vec3 r=reflect(v,N);r.y=abs(r.y);vec3 c=env(vec3(q.x,abs(q.y),q.z))*1.1+env(r)*F*2.;
+ c+=A*vec3(1.,.75,.45)*pow(max(dot(N,normalize(vec3(-.45,.6,.65))),0.),70.)*1.3+A*vec3(1.,.6,.25)*F*.35;gl_FragColor=vec4(pow(c,vec3(1./2.2))+hs(gl_FragCoord.xy)/255.,1.);}`});
+const dg=new T.SphereGeometry(.13,48,48),P=dg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i)/.13;if(y>0){const k=1-.55*y*y;P.setX(i,P.getX(i)*k);P.setZ(i,P.getZ(i)*k);P.setY(i,P.getY(i)*(1+.75*y*y))}}dg.computeVertexNormals();
+const drop=new T.Mesh(dg,gm),bead=new T.Mesh(new T.SphereGeometry(.062,32,32),gm);S.add(drop,bead);
+const N=170,rp=new Float32Array(N*6),rb=[];for(let i=0;i<N;i++)rb.push([(rnd()-.5)*22,rnd()*8,-3-rnd()*12,8*(8+Math.floor(rnd()*3))/12]);
+const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rp,3));
+const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xd9b48a,transparent:true,opacity:.13,depthWrite:false}));rain.frustumCulled=false;S.add(rain);
+window.draw=(t,k,am)=>{U.K.value=k;U.A.value=am;rain.visible=am>0;U.t.value=t;C.position.set(0,1.62,5.1);C.lookAt(0,.62,0);sky.position.copy(C.position);
+ drop.visible=bead.visible=false;for(const h of [1.7,7.7]){const a=t-h;
+ if(a<.03&&a>-1.5){drop.visible=true;drop.position.y=.0+(-a*1.15+a*a*.55)}
+ if(a>.22&&a<.95){const u=(a-.22)/.73;bead.visible=true;bead.position.y=.52*4*u*(1-u)}}
+ rb.forEach((b,i)=>{const y=((b[1]-t*b[3])%8+8)%8;rp.set([b[0],y,b[2],b[0],y+.3,b[2]],i*6)});rg.attributes.position.needsUpdate=true;
+
+ R.render(S,C);R.getContext().finish();};
+draw(0,1,1);window.ok=1;
+</script>

@@ -4,7 +4,7 @@ Requer: Python 3, numpy, pillow e ffmpeg no PATH."""
 import argparse, os, random, shutil, subprocess, tempfile
 import numpy as np
 import base64, io
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SR, W, H, FPS, INTRO = 48000, 1280, 720, 2, 90
 BLOCO = SR * 10          # blocos de 10 s
@@ -357,10 +357,40 @@ def capa(saida, som, seed):
         d.text((W/2, y), texto, font=fonte(tam), fill=AMBAR, anchor="mm", stroke_width=3, stroke_fill=fundo)
     img.save(saida, quality=92)
 
-def gerar_video(tmp, segundos, seed, som="chuva"):
+PASTA_3D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "abertura")
+
+def abertura_3d(tmp, intro, som, saida):
+    """Gota caindo na agua, feita em Three.js (laco de 12 s em abertura/). A agua pega a cor do som do dia."""
+    nome, _, cor = TEMAS[som]
+    letra = lambda tam: ImageFont.truetype(os.path.join(PASTA_3D, "Lora-Variable.ttf"), tam)
+    base = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
+    sombra = Image.new("L", (1920, 1080), 0)
+    ImageDraw.Draw(sombra).ellipse([640, 860, 1280, 1120], fill=165)
+    base.putalpha(sombra.filter(ImageFilter.GaussianBlur(70)))
+    logo = abrir_logo(262); base.alpha_composite(logo, ((1920 - logo.width) // 2, 34))
+    d = ImageDraw.Draw(base)
+    d.text((960, 352), nome, font=letra(58), fill=AMBAR, anchor="mm", stroke_width=1, stroke_fill=(0, 0, 0))
+    d.text((960, 418), "May you rest with ease and wake in peace. Good night.", font=letra(36), fill=(236, 205, 158), anchor="mm")
+    d.text((960, 918), "BLACK SCREEN IN", font=letra(32), fill=AMBAR, anchor="mm")
+    for q in range(intro):
+        img = base.copy(); resta = intro - q
+        ImageDraw.Draw(img).text((960, 992), f"{resta//60}:{resta%60:02d}", font=letra(96), fill=AMBAR, anchor="mm")
+        img.save(os.path.join(tmp, f"t{q:03d}.png"), compress_level=1)
+    r, g, b = [0.62 * (c / max(cor)) ** 1.6 for c in cor]   # escura, como na amostra aprovada
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", os.path.join(PASTA_3D, "agua.mp4"),
+        "-stream_loop", "-1", "-i", os.path.join(PASTA_3D, "luz.mp4"), "-framerate", "1", "-i", os.path.join(tmp, "t%03d.png"), "-filter_complex",
+        f"[0:v]scale=in_color_matrix=bt709:in_range=tv,format=gbrp,colorchannelmixer=rr={r:.3f}:gg={g:.3f}:bb={b:.3f}[a];"
+        "[1:v]scale=in_color_matrix=bt709:in_range=tv,format=gbrp[l];[a][l]blend=all_mode=screen:shortest=1[c];[c][2:v]overlay=format=gbrp[v];"
+        f"[v]fps={FPS_V},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,fade=t=in:d=1,fade=t=out:st={max(intro-1, 0)}:d=1,"
+        "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[f]", "-map", "[f]", "-t", str(intro),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS_V), "-g", str(FPS_V*2), saida], check=True)
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", saida], capture_output=True, text=True, check=True).stdout)
+    if abs(dur - intro) > 0.1: raise RuntimeError(f"abertura 3D com {dur}s")
+
+def abertura_desenho(tmp, intro, seed, som, saida):
+    """Abertura antiga, desenhada: reserva se a 3D falhar."""
     nome, fundo, _ = TEMAS[som]
     logo, gotas = abrir_logo(), chover(seed)
-    intro = min(INTRO, int(segundos))
     for q in range(intro * FPS):
         t = q / FPS
         img = Image.new("RGB", (W, H), fundo); d = ImageDraw.Draw(img)
@@ -373,9 +403,17 @@ def gerar_video(tmp, segundos, seed, som="chuva"):
         d.text((W/2, 585), "May you rest with ease and wake in peace.", font=fonte(30), fill=AMBAR, anchor="mm")
         d.text((W/2, 630), "Good night.", font=fonte(30), fill=AMBAR, anchor="mm")
         img.save(os.path.join(tmp, f"i{q:05d}.png"))
-    partes = [os.path.join(tmp, "intro.mp4")]
     codificar(["-framerate", str(FPS), "-i", os.path.join(tmp, "i%05d.png")],
-        f"fps={FPS_V},scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,fade=t=out:st={max(intro-1, 0)}:d=1", partes[0])
+        f"fps={FPS_V},scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,fade=t=out:st={max(intro-1, 0)}:d=1", saida)
+
+def gerar_video(tmp, segundos, seed, som="chuva"):
+    intro = min(INTRO, int(segundos))
+    partes = [os.path.join(tmp, "intro.mp4")]
+    try:
+        abertura_3d(tmp, intro, som, partes[0]); print("Abertura 3D pronta")
+    except Exception as e:
+        print("Abertura 3D falhou, usando a desenhada:", e)
+        abertura_desenho(tmp, intro, seed, som, partes[0])
     resto = int(segundos) - intro
     for nome, dur, vezes in [("preto", 600, resto // 600), ("fim", resto % 600, 1)]:
         if dur and vezes:

@@ -1,0 +1,18 @@
+name: banner
+on:
+  workflow_dispatch:
+  push: {branches: [main], paths: [banner.png]}   # trocou o banner.png, troca no canal
+permissions: {contents: read}
+jobs:
+  banner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install google-api-python-client google-auth
+          python trocar_banner.py
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

@@ -1,4 +1,4 @@
-"""Publica no TikTok pelo Zernio, no mesmo horario do YouTube. tiktok.txt: desligado, teste (so monta) ou ligado."""
+"""Publica no TikTok pelo Zernio, no mesmo horario do YouTube. tiktok.txt: desligado, conferir (testa a chave), teste (so monta) ou ligado."""
 import datetime as dt, json, os, subprocess, sys, urllib.error, urllib.request
 import tiktok
 from canal_tiktok import CONTA, HORA, IA, FIXO, legenda, som_do_dia   # CONTA e a trava: nunca publica em outra conta
@@ -20,7 +20,7 @@ def conta():
 def main():
     modo = open("tiktok.txt").read().strip(); evento = os.environ.get("EVENTO", "")
     if modo == "desligado": print("TikTok desligado."); return
-    if modo == "ligado" and evento == "push": conta(); print("Ligado. O proximo sai no horario."); return
+    if modo == "conferir" or (modo == "ligado" and evento == "push"): conta(); print("Ligado: o proximo sai no horario." if modo == "ligado" else "Conferido, nada publicado."); return
     agora = dt.datetime.now(BRT); quando = agora.replace(hour=HORA, minute=0, second=0, microsecond=0); som = som_do_dia(agora.date())
     if modo == "ligado": cid = conta()
     elif modo != "teste": raise SystemExit("Modo desconhecido: " + modo)

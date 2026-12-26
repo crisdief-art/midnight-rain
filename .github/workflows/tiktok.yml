@@ -1,0 +1,25 @@
+name: tiktok
+on:
+  schedule:
+    - cron: "10 14 * * *"   # 11:10 em Brasilia, sai as 16:00
+  push: {branches: [main], paths: [tiktok.txt]}
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: tiktok
+jobs:
+  tiktok:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          grep -q desligado tiktok.txt && exit 0
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig fonts-dejavu-core
+          :
+          pip install numpy pillow google-api-python-client google-auth
+          python tiktok_enviar.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
+          echo "::notice::$(tail -5 saida.txt | tr '\n' ' ')"; exit $R
+        env:
+          EVENTO: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}

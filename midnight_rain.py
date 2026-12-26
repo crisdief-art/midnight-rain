@@ -358,6 +358,39 @@ def capa(saida, som, seed):
     img.save(saida, quality=92)
 
 PASTA_3D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "abertura")
+POPPINS = os.path.join(PASTA_3D, "Poppins-Bold.ttf")
+
+def _quadro3d(arq, t):
+    b = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", os.path.join(PASTA_3D, arq), "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709:in_range=tv",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(b, np.uint8).reshape(1080, 1920, 3) / 255.0
+
+def _letreiro(im, xy, s, tam, cor, larg, anc="lm", brilho=None):
+    """Letra enorme com sombra; diminui se nao couber."""
+    f = ImageFont.truetype(POPPINS, tam)
+    while f.getlength(s) > larg: tam -= 4; f = ImageFont.truetype(POPPINS, tam)
+    for k, desf, extra in ((( 0, 0, 0, 235), 16, 10), ((*brilho, 150), 26, 0)) if brilho else (((0, 0, 0, 235), 16, 10),):
+        c = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(c).text(xy, s, font=f, fill=k, anchor=anc, stroke_width=extra, stroke_fill=k)
+        im.alpha_composite(c.filter(ImageFilter.GaussianBlur(desf)))
+    ImageDraw.Draw(im).text(xy, s, font=f, fill=cor, anchor=anc)
+
+def _selo(im, x, y, s, tam, fundo, cor, meio=False):
+    f = ImageFont.truetype(POPPINS, tam); w = f.getlength(s) + 60; x -= w / 2 if meio else 0; d = ImageDraw.Draw(im)
+    d.rounded_rectangle([x, y, x + w, y + tam * 1.5], radius=18, fill=fundo); d.text((x + w / 2, y + tam * .75), s, font=f, fill=cor, anchor="mm")
+
+def capa_3d(saida, som):
+    """Miniatura chamativa (aprovada em 25/12/2026): letras enormes sobre a gota em 3D, na cor do som."""
+    nome, _, cor = TEMAS[som]; k = [c - .55 * min(cor) for c in cor]; k = np.array([c / max(k) for c in k])
+    f = 1 - (1 - np.clip(_quadro3d("agua.mp4", 2.6) * k * 2.6, 0, 1)) * (1 - np.clip(_quadro3d("luz.mp4", 2.6) ** 1.35 * 2.3, 0, 1))
+    im = Image.fromarray((f * 255).astype(np.uint8)).crop((160, 150, 1760, 1050)).resize((1920, 1080), Image.BICUBIC)
+    yy, xx = np.mgrid[0:1080, 0:1920]
+    f = (np.asarray(im) / 255.0) ** 1.25 * np.clip(1.25 - np.hypot((xx - 960) / 1500, (yy - 640) / 820), .12, 1)[..., None]
+    im = Image.fromarray((f * 255).astype(np.uint8)).convert("RGBA"); a, b = nome.split(" ", 1)
+    _letreiro(im, (960, 205), a, 300, (255, 255, 255), 1700, "mm"); _letreiro(im, (960, 480), b.replace("HZ", "Hz"), 300, (255, 190, 70), 1700, "mm", (255, 150, 40))
+    _selo(im, 960, 905, "10 HOURS  BLACK SCREEN", 84, (255, 183, 66), (12, 12, 20), True)
+    l = abrir_logo(150); l = l.crop((l.width // 2 - 90, 0, l.width // 2 + 90, 96)); im.alpha_composite(l.resize((230, 123)), (1660, 30))
+    im.convert("RGB").resize((W, H), Image.LANCZOS).save(saida, quality=92)
 
 def abertura_3d(tmp, intro, som, saida):
     """Gota caindo na agua, feita em Three.js (laco de 12 s em abertura/). A agua pega a cor do som do dia."""
@@ -436,7 +469,9 @@ if __name__ == "__main__":
     a.add_argument("--som", choices=list(TEMAS), default="chuva")
     a.add_argument("--capa", help="salva a miniatura neste arquivo")
     o = a.parse_args()
-    if o.capa: capa(o.capa, o.som, o.seed)
+    if o.capa:
+        try: capa_3d(o.capa, o.som); print("Capa 3D pronta")
+        except Exception as e: print("Capa 3D falhou, usando a antiga:", e); capa(o.capa, o.som, o.seed)
     seg = int(o.horas * 3600)
     tmp = tempfile.mkdtemp()
     try:

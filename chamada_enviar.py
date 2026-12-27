@@ -3,7 +3,7 @@ chamada.txt: desligado, teste (so monta) ou ligado."""
 import datetime as dt, os, subprocess
 import chamada
 from canal_tiktok import CONTA, IA
-from canal_chamada import HORAS, FIXO, legenda, som_do_dia
+from canal_chamada import HORAS, FIXO, legenda, som_do_dia, dia_de_video
 from tiktok_enviar import BRT, chamar, conta
 
 def longo_no_ar(dia):
@@ -17,7 +17,7 @@ def main():
     if modo not in ("ligado", "teste"): raise SystemExit("Modo desconhecido: " + modo)
     cid = conta()
     if modo == "ligado" and evento == "push": print("Chamadas ligadas: a proxima sai no horario."); return
-    agora = dt.datetime.now(BRT); dia = agora.date(); final = "youtube" if dia.toordinal() % 2 else "tiktok"
+    agora = dt.datetime.now(BRT); dia = agora.date(); final = "tiktok" if dia_de_video(dia) else "youtube"   # convite para o perfil so no dia em que o longo sai
     if turno and turno != final: print("Hoje o convite e do outro horario:", final); return
     if final == "tiktok" and not longo_no_ar(dia): print("O video longo de hoje ainda nao esta no TikTok: o convite vai para o YouTube."); final = "youtube"
     som = som_do_dia(dia); arq = f"chamada-{CONTA.replace('.', '-')}-{dia:%Y%m%d}.mp4"; chamada.gerar(som, dia.toordinal() + FIXO, final, arq)

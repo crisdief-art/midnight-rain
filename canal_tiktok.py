@@ -1,6 +1,6 @@
 """O que muda de um canal para outro na versao do TikTok."""
 import midnight_rain as mr
-from publicar import SONS, origem, som_do_dia
+from publicar import SONS, origem, som_do_dia, dia_de_video
 CONTA, HORA, IA, FIXO = "midnightrain777ofc", 16, False, 500000
 def legenda(som):
     _, g, t, _ = SONS[som]

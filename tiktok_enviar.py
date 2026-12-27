@@ -1,7 +1,7 @@
 """Publica no TikTok pelo Zernio, no mesmo horario do YouTube. tiktok.txt: desligado, conferir (testa a chave), teste (so monta) ou ligado."""
 import datetime as dt, json, os, subprocess, sys, urllib.error, urllib.request
 import tiktok
-from canal_tiktok import CONTA, HORA, IA, FIXO, legenda, som_do_dia   # CONTA e a trava: nunca publica em outra conta
+from canal_tiktok import CONTA, HORA, IA, FIXO, legenda, som_do_dia, dia_de_video   # CONTA e a trava: nunca publica em outra conta
 API = "https://api.zernio.com/v2"; BRT = dt.timezone(dt.timedelta(hours=-3))
 def chamar(met, cam, corpo=None, chave=None):
     h = {"Authorization": "Bearer " + os.environ["ZERNIO_API_KEY"].strip(), "Content-Type": "application/json", "User-Agent": "robo-tiktok"}
@@ -22,6 +22,7 @@ def main():
     if modo == "desligado": print("TikTok desligado."); return
     if modo == "conferir" or (modo == "ligado" and evento == "push"): conta(); print("Ligado: o proximo sai no horario." if modo == "ligado" else "Conferido, nada publicado."); return
     agora = dt.datetime.now(BRT); quando = agora.replace(hour=HORA, minute=0, second=0, microsecond=0); som = som_do_dia(agora.date())
+    if modo == "ligado" and not dia_de_video(agora.date()): print("Hoje nao tem video longo: sai a cada 48 horas."); return
     if modo == "ligado": cid = conta()
     elif modo != "teste": raise SystemExit("Modo desconhecido: " + modo)
     arq = f"{CONTA.replace('.', '-')}-{agora:%Y%m%d}.mp4"; tiktok.gerar(som, agora.date().toordinal() + FIXO, arq); tam = os.path.getsize(arq)

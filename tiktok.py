@@ -1,6 +1,7 @@
 """Versao em pe (1080x1920) para o TikTok: imagem e contagem regressiva do comeco ao fim, 59 minutos (sem tela preta).
 Uso: python tiktok.py --som trovao --seed 1 --saida tiktok.mp4"""
-import argparse, os, shutil, subprocess, tempfile
+import argparse, datetime as dt, os, shutil, subprocess, tempfile, textwrap
+import frases
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import midnight_rain as mr
 W, H, F, MIN = 1080, 1920, mr.FPS_V, 59
@@ -19,7 +20,8 @@ def cena(tmp, som, saida):
     ImageDraw.Draw(s).ellipse([240, 1290, 840, 1580], fill=150); base.putalpha(s.filter(ImageFilter.GaussianBlur(70)))
     logo = mr.abrir_logo(290); base.alpha_composite(logo, ((W - logo.width) // 2, 150)); d = ImageDraw.Draw(base)
     d.text((W/2, 530), nome, font=_cabe(LORA, nome, 92, 900), fill=mr.AMBAR, anchor="mm", stroke_width=1, stroke_fill=(0, 0, 0))
-    for y, t in ((624, "May you rest with ease"), (680, "and wake in peace. Good night.")): d.text((W/2, y), t, font=letra(44), fill=(236, 205, 158), anchor="mm")
+    frase = frases.do_dia(dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).date())   # a mesma mensagem do video do YouTube
+    for y, t in zip((630, 688, 746), textwrap.wrap(frase, max(16, len(frase) // 2 + 5))): d.text((W/2, y), t, font=_cabe(LORA, t, 48, 860), fill=(236, 205, 158), anchor="mm")
     d.text((W/2, 1345), "SLEEP TIMER", font=letra(44), fill=mr.AMBAR, anchor="mm"); base.save(os.path.join(tmp, "base.png"))
     r, g, b = [0.62 * (c / max(cor)) ** 1.6 for c in cor]; e = "scale=in_color_matrix=bt709:in_range=tv,format=gbrp"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(mr.PASTA_3D, "agua-pe.mp4"), "-i", os.path.join(mr.PASTA_3D, "luz-pe.mp4"), "-i", os.path.join(tmp, "base.png"), "-filter_complex",

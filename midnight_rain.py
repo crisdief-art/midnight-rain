@@ -409,7 +409,8 @@ def capa_3d(saida, som):
     l = abrir_logo(150); l = l.crop((l.width // 2 - 90, 0, l.width // 2 + 90, 96)); im.alpha_composite(l.resize((230, 123)), (1660, 30))
     im.convert("RGB").resize((W, H), Image.LANCZOS).save(saida, quality=92)
 
-def abertura_3d(tmp, intro, som, saida):
+LEMA = "May you rest with ease and wake in peace. Good night."
+def abertura_3d(tmp, intro, som, saida, frase=LEMA):
     """Gota caindo na agua, feita em Three.js (laco de 12 s em abertura/). A agua pega a cor do som do dia."""
     nome, _, cor = TEMAS[som]
     letra = lambda tam: ImageFont.truetype(os.path.join(PASTA_3D, "Lora-Variable.ttf"), tam)
@@ -420,7 +421,7 @@ def abertura_3d(tmp, intro, som, saida):
     logo = abrir_logo(262); base.alpha_composite(logo, ((1920 - logo.width) // 2, 34))
     d = ImageDraw.Draw(base)
     d.text((960, 352), nome, font=letra(58), fill=AMBAR, anchor="mm", stroke_width=1, stroke_fill=(0, 0, 0))
-    d.text((960, 418), "May you rest with ease and wake in peace. Good night.", font=letra(36), fill=(236, 205, 158), anchor="mm")
+    d.text((960, 424), frase, font=letra(44), fill=(236, 205, 158), anchor="mm")
     d.text((960, 918), "BLACK SCREEN IN", font=letra(32), fill=AMBAR, anchor="mm")
     for q in range(intro):
         img = base.copy(); resta = intro - q
@@ -456,11 +457,11 @@ def abertura_desenho(tmp, intro, seed, som, saida):
     codificar(["-framerate", str(FPS), "-i", os.path.join(tmp, "i%05d.png")],
         f"fps={FPS_V},scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,fade=t=out:st={max(intro-1, 0)}:d=1", saida)
 
-def gerar_video(tmp, segundos, seed, som="chuva"):
+def gerar_video(tmp, segundos, seed, som="chuva", frase=LEMA):
     intro = min(INTRO, int(segundos))
     partes = [os.path.join(tmp, "intro.mp4")]
     try:
-        abertura_3d(tmp, intro, som, partes[0]); print("Abertura 3D pronta")
+        abertura_3d(tmp, intro, som, partes[0], frase); print("Abertura 3D pronta")
     except Exception as e:
         print("Abertura 3D falhou, usando a desenhada:", e)
         abertura_desenho(tmp, intro, seed, som, partes[0])
@@ -485,6 +486,7 @@ if __name__ == "__main__":
     a.add_argument("--saida", default="midnight_rain.mp4")
     a.add_argument("--som", choices=list(TEMAS), default="chuva")
     a.add_argument("--capa", help="salva a miniatura neste arquivo")
+    a.add_argument("--frase", default=LEMA, help="mensagem na abertura")
     o = a.parse_args()
     if o.capa:
         capa(o.capa, o.som, o.seed); print("Capa classica pronta")   # capa_3d fica guardada, sem uso
@@ -493,7 +495,7 @@ if __name__ == "__main__":
     try:
         audio = os.path.join(tmp, "audio.m4a")
         gerar_audio(audio, seg, o.seed, o.som)
-        lista = gerar_video(tmp, seg, o.seed, o.som)
+        lista = gerar_video(tmp, seg, o.seed, o.som, o.frase)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lista,
             "-i", audio, "-c", "copy", "-t", str(seg), "-movflags", "+faststart", o.saida], check=True)
         if seg > INTRO + 10:

@@ -1,5 +1,6 @@
 """Gera um video de 10 horas, envia ao YouTube e publica (lote) ou agenda para 16:00 (diario)."""
 import datetime as dt, os, subprocess, sys
+import frases
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -109,20 +110,18 @@ SONS.update({   # gravacoes reais (26/12/2026)
  "neve": _novo("SNOW STORM", "🌨️", "Heavy Winter Wind for Deep Sleep", "Let the storm rage outside. You are warm in bed. 🌨️",
    "Heavy winter wind with powerful gusts all night long.", ["snow storm sounds", "snowstorm for sleeping", "winter wind", "snow sounds"]),
 })
-# Escala (26/12/2026): dia sim, dia nao e dia de chuva, tempestade ou neve. Nos outros dias,
-# um som popular e uma variacao nova se revezam. O Night Studio Sleep faz o contrario: nunca coincidem.
-CHUVAS = ["trovao", "nevasca", "janela", "tempestade", "neve", "chuvaforte", "trovaolonge", "barraca", "chuvavento", "mata", "chuva", "carro"]
-POPULARES = ["marrom", "f432", "delta", "f528", "delta_mix"]
-NOVOS = ["verde", "mar", "cinza", "f396", "azul", "lareira", "deltamar", "riacho", "grilos", "aviao",
-         "f639", "coracao", "rosa", "teta_mix", "f174", "teta",
-         "ventilador", "f741", "f777", "vento", "violeta", "f285", "branco", "f888"]
-INICIO_ALTERNANCIA = dt.date(2026, 12, 26)   # 26/12: chuva com trovao
+# Ritmo (27/12/2026): um video a cada 48 horas no YouTube e o longo do TikTok junto; as chamadas curtas seguem todo dia,
+# com o som do ultimo video. Ordem: um favorito ou som de ruido, depois chuva, neve ou binaural; nada repete por mais de dois meses.
+VIRADA = dt.date(2026, 12, 28)
+ESCALA = ["nevasca", "marrom", "ventilador", "neve", "teta_mix", "branco", "trovaolonge", "deltamar", "janela", "f528", "tempestade", "teta",
+          "chuvaforte", "f396", "trovao", "delta", "verde", "barraca", "mar", "chuvavento", "delta_mix", "lareira", "mata", "f432", "cinza", "carro",
+          "aviao", "chuva", "riacho", "azul", "f639", "grilos", "coracao", "rosa", "f174", "vento", "f741", "violeta", "f777", "f285", "f888"]
+ANTES = {dt.date(2026, 12, 26): "trovao", dt.date(2026, 12, 27): "verde"}
 
+def dia_de_video(dia): return dia < VIRADA or (dia - VIRADA).days % 2 == 0
 def som_do_dia(dia):
-    n = (dia - INICIO_ALTERNANCIA).days; v = n // 2
-    if n % 2 == 0: return CHUVAS[v % len(CHUVAS)]
-    lista = NOVOS if v % 2 == 0 else POPULARES
-    return lista[v // 2 % len(lista)]
+    """Nos dias sem video, devolve o som do ultimo (usado pela chamada curta)."""
+    return ANTES[max(dia, min(ANTES))] if dia < VIRADA else ESCALA[(dia - VIRADA).days // 2 % len(ESCALA)]
 
 def origem(som):
     import natureza
@@ -140,7 +139,7 @@ def descricao(som):
 
 ✨ May you rest with ease and wake in peace. Good night.
 
-🔔 Subscribe to Midnight Rain 777 for a new sleep sound every day.
+🔔 Subscribe to Midnight Rain 777 for new sleep sounds every other day.
 
 This is relaxation audio, not a medical treatment. {origem(som)}
 
@@ -159,13 +158,15 @@ def main():
     publico = os.environ.get("MODO") == "publico"
     if os.environ.get("REPOR") == "1":   # reserva da noite: publica ja o som de hoje
         publico, quando = True, agora
+    if not os.environ.get("SOM") and not publico and float(horas) >= 10 and not dia_de_video(quando.date()):
+        print(f"Hoje nao tem envio: o canal publica a cada 48 horas ({quando:%d/%m} e dia de folga)."); return
     som = os.environ.get("SOM") or som_do_dia(quando.date())
     titulo, _, _, tags = SONS[som]
     cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],
         client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token")
     yt = build("youtube", "v3", credentials=cred)
     subprocess.run([sys.executable, "midnight_rain.py", "--horas", horas, "--seed", str(quando.toordinal()),
-                    "--som", som, "--saida", "video.mp4", "--capa", "capa.jpg"], check=True)
+                    "--som", som, "--saida", "video.mp4", "--capa", "capa.jpg", "--frase", frases.do_dia(quando.date())], check=True)
     agendar = not publico and float(horas) >= 10
     status = {"privacyStatus": "public" if publico else "private", "selfDeclaredMadeForKids": False}
     if agendar:

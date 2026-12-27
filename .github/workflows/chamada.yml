@@ -1,0 +1,26 @@
+name: chamada
+on:
+  schedule:
+    - cron: "10 15 * * *"   # 12:10 em Brasilia: dia de convite para o YouTube, sai as 13:00
+    - cron: "10 20 * * *"   # 17:10: dia de convite para o video longo do TikTok, sai as 18:00
+  push: {branches: [main], paths: [chamada.txt]}
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: chamada
+jobs:
+  chamada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          grep -q desligado chamada.txt && exit 0
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig fonts-dejavu-core
+          pip install numpy pillow google-api-python-client google-auth
+          python chamada_enviar.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
+          echo "::notice::$(tail -5 saida.txt | tr '\n' ' ')"; exit $R
+        env:
+          EVENTO: ${{ github.event_name }}
+          TURNO: ${{ github.event.schedule == '10 15 * * *' && 'youtube' || github.event.schedule == '10 20 * * *' && 'tiktok' || '' }}
+          GH_TOKEN: ${{ github.token }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}

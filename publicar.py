@@ -106,8 +106,8 @@ SONS.update({   # gravacoes reais (26/12/2026)
    "Rain that rises and falls with the wind all night long.", ["rain and wind", "wind and rain sounds", "stormy night"]),
  "nevasca": _novo("ARCTIC BLIZZARD", "❄️", "Howling Wind & Snow for Deep Sleep", "Let the blizzard howl. You are under the blankets. ❄️",
    "Strong howling wind and blowing snow outside a warm cabin.", ["blizzard sounds", "blizzard for sleeping", "howling wind", "winter storm sounds"]),
- "neve": _novo("SNOW STORM", "🌨️", "Soft Winter Wind for Deep Sleep", "Snow on the roof, silence in the room. 🌨️",
-   "A softer, muffled winter wind with slow gusts through the night.", ["snow storm sounds", "snowstorm for sleeping", "winter wind", "snow sounds"]),
+ "neve": _novo("SNOW STORM", "🌨️", "Heavy Winter Wind for Deep Sleep", "Let the storm rage outside. You are warm in bed. 🌨️",
+   "Heavy winter wind with powerful gusts all night long.", ["snow storm sounds", "snowstorm for sleeping", "winter wind", "snow sounds"]),
 })
 # Escala (26/12/2026): dia sim, dia nao e dia de chuva, tempestade ou neve. Nos outros dias,
 # um som popular e uma variacao nova se revezam. O Night Studio Sleep faz o contrario: nunca coincidem.

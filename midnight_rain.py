@@ -361,13 +361,16 @@ def abrir_logo(altura=None):
     return logo
 
 def capa(saida, som, seed):
+    """Capa do YouTube (a classica; voltou a ser a oficial em 27/12/2026). A abertura do video segue em 3D."""
     nome, fundo, _ = TEMAS[som]
     img = Image.new("RGB", (W, H), fundo); d = ImageDraw.Draw(img)
     cena(d, som, 1.0, chover(seed), miniatura=True)
     logo = abrir_logo(270)
     img.paste(logo, ((W - logo.width) // 2, 20), logo)
     a, b = nome.split(" ", 1)
+    cabe = 1100 if DESENHO.get(som, som) in ("chuva", "trovao") else 620   # nao encosta nos desenhos dos lados
     for texto, y, tam in ((a, 370, 118), (b, 498, 118), ("10 HOURS", 610, 56), ("BLACK SCREEN", 672, 38)):
+        while fonte(tam).getlength(texto) > cabe: tam -= 2
         d.text((W/2, y), texto, font=fonte(tam), fill=AMBAR, anchor="mm", stroke_width=3, stroke_fill=fundo)
     img.save(saida, quality=92)
 
@@ -484,8 +487,7 @@ if __name__ == "__main__":
     a.add_argument("--capa", help="salva a miniatura neste arquivo")
     o = a.parse_args()
     if o.capa:
-        try: capa_3d(o.capa, o.som); print("Capa 3D pronta")
-        except Exception as e: print("Capa 3D falhou, usando a antiga:", e); capa(o.capa, o.som, o.seed)
+        capa(o.capa, o.som, o.seed); print("Capa classica pronta")   # capa_3d fica guardada, sem uso
     seg = int(o.horas * 3600)
     tmp = tempfile.mkdtemp()
     try:

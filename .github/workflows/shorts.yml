@@ -1,0 +1,25 @@
+name: shorts
+on:
+  schedule:
+    - cron: "37 22 * * *"   # 19:37 em Brasilia, sai as 21:00
+  push: {branches: [main], paths: [shorts.txt]}
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: shorts
+jobs:
+  shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          grep -q desligado shorts.txt && exit 0
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig fonts-dejavu-core
+          pip install numpy pillow cairocffi opencv-python-headless google-api-python-client google-auth
+          python shorts.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
+          echo "::notice::$(tail -5 saida.txt | tr '\n' ' ')"; exit $R
+        env:
+          EVENTO: ${{ github.event_name }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

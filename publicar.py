@@ -116,12 +116,14 @@ VIRADA = dt.date(2026, 12, 28)
 ESCALA = ["nevasca", "marrom", "ventilador", "neve", "teta_mix", "branco", "trovaolonge", "deltamar", "janela", "f528", "tempestade", "teta",
           "chuvaforte", "f396", "trovao", "delta", "verde", "barraca", "mar", "chuvavento", "delta_mix", "lareira", "mata", "f432", "cinza", "carro",
           "aviao", "chuva", "riacho", "azul", "f639", "grilos", "coracao", "rosa", "f174", "vento", "f741", "violeta", "f777", "f285", "f888"]
+NO_CANAL = ["trovao", "teta", "chuva", "f528", "marrom", "delta", "f396", "mar", "f432", "verde", "violeta", "delta_mix", "rosa", "f777"]   # ja publicados ate 27/12
 ANTES = {dt.date(2026, 12, 26): "trovao", dt.date(2026, 12, 27): "verde"}
 
 def dia_de_video(dia): return dia < VIRADA or (dia - VIRADA).days % 2 == 0
 def som_do_dia(dia):
-    """Nos dias sem video, devolve o som do ultimo (usado pela chamada curta)."""
-    return ANTES[max(dia, min(ANTES))] if dia < VIRADA else ESCALA[(dia - VIRADA).days // 2 % len(ESCALA)]
+    """Nos dias sem video longo, devolve um som que ja esta no canal (usado pelo Short e pela chamada curta)."""
+    if dia < VIRADA: return ANTES[max(dia, min(ANTES))]
+    n = (dia - VIRADA).days // 2; return ESCALA[n % len(ESCALA)] if dia_de_video(dia) else NO_CANAL[n % len(NO_CANAL)]
 
 def origem(som):
     import natureza

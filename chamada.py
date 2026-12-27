@@ -8,7 +8,8 @@ from tiktok import LORA, COR, W, H, F, _cabe
 T, SR = 17, 48000
 CLARO = (244, 226, 192)
 FINAIS = {"tiktok": [("Full 60 minutes", 104, mr.AMBAR), ("on this profile.", 84, CLARO)],
-          "youtube": [("10 hours,", 104, mr.AMBAR), ("black screen.", 104, mr.AMBAR), ("Midnight Rain 777", 84, CLARO), ("on YouTube", 64, CLARO)]}
+          "youtube": [("10 hours,", 104, mr.AMBAR), ("black screen.", 104, mr.AMBAR), ("Midnight Rain 777", 84, CLARO), ("on YouTube", 64, CLARO)],
+          "shorts": [("Full 10 hours,", 104, mr.AMBAR), ("black screen.", 104, mr.AMBAR), ("On this channel.", 84, CLARO)]}
 
 def texto(linhas, y, arq, logo=0):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ys = []; d = ImageDraw.Draw(im)

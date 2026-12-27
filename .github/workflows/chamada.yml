@@ -1,8 +1,8 @@
 name: chamada
 on:
   schedule:
-    - cron: "10 15 * * *"   # 12:10 em Brasilia: dia de convite para o YouTube, sai as 13:00
-    - cron: "10 20 * * *"   # 17:10: dia de convite para o video longo do TikTok, sai as 18:00
+    - cron: "10 13 * * *"   # 10:10 em Brasilia: dia de convite para o YouTube, sai as 11:00
+    - cron: "10 23 * * *"   # 20:10: dia de convite para o video longo do TikTok, sai as 21:00
   push: {branches: [main], paths: [chamada.txt]}
   workflow_dispatch:
 permissions: {contents: write}
@@ -21,6 +21,6 @@ jobs:
           echo "::notice::$(tail -5 saida.txt | tr '\n' ' ')"; exit $R
         env:
           EVENTO: ${{ github.event_name }}
-          TURNO: ${{ github.event.schedule == '10 15 * * *' && 'youtube' || github.event.schedule == '10 20 * * *' && 'tiktok' || '' }}
+          TURNO: ${{ github.event.schedule == '10 13 * * *' && 'youtube' || github.event.schedule == '10 23 * * *' && 'tiktok' || '' }}
           GH_TOKEN: ${{ github.token }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}

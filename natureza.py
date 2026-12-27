@@ -125,9 +125,9 @@ CENAS = {
                     trovoes=dict(intervalo=(18, 65), corte=(500, 2600), db=(-12, -5.5))),
  "chuvavento": dict(camadas=[C("chuva", -27, corte=7000, fundo=3, passo=16), C("vento", -30, corte=1300, fundo=5, passo=12, **V), C("vento_uivo", -42, corte=800, base=120, largo=True, fundo=5, passo=18)]),
  "nevasca": dict(camadas=[C("vento", -26, corte=1500, fundo=4, passo=10, **V), C("vento", -28, corte=800, fundo=4, passo=17, **V), C("vento_uivo", -31, corte=900, base=120, largo=True, fundo=5, passo=15, trecho=(18, 45)), C("vento", -37, corte=3500, base=1100, fundo=5, passo=11, **V)]),   # so vento: sem chuva nem temporal (soavam como agua)
- "neve": dict(camadas=[C("vento", -27, corte=700, fundo=3, passo=20, **V), C("vento", -30, corte=1800, fundo=4, passo=13, **V), C("vento_uivo", -41, corte=600, base=120, largo=True, fundo=5, passo=25), C("chuva", -41, corte=3500, base=900, fundo=5, passo=14)]),
+ "neve": dict(camadas=[C("vento", -27, corte=700, fundo=3, passo=20, **V), C("vento", -30, corte=1800, fundo=4, passo=13, **V), C("vento_uivo", -41, corte=600, base=120, largo=True, fundo=5, passo=25), C("vento", -40, corte=3200, base=1100, fundo=5, passo=14, **V)]),   # neve: sempre sem agua (27/12/2026)
 }
-GANHO = {"chuva": -5.1, "chuvaforte": -7.0, "mata": -4.7, "janela": -4.4, "barraca": -4.9, "carro": -5.5, "trovao": -4.4, "trovaolonge": -3.6, "tempestade": -5.9, "chuvavento": -5.5, "nevasca": -7.4, "neve": -6.9}   # volume final de cada cena, medido em LUFS
+GANHO = {"chuva": -5.1, "chuvaforte": -7.0, "mata": -4.7, "janela": -4.4, "barraca": -4.9, "carro": -5.5, "trovao": -4.4, "trovaolonge": -3.6, "tempestade": -5.9, "chuvavento": -5.5, "nevasca": -7.4, "neve": -5.2}   # volume final de cada cena, medido em LUFS
 def blocos(som, seed, n=SR * 10):
     """Som continuo da cena, em blocos de n amostras. Limite suave: o trovao cresce, mas nunca estoura nem assusta."""
     rng = np.random.default_rng([seed, 77]); c = CENAS[som]

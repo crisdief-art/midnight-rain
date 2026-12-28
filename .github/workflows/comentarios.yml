@@ -1,0 +1,25 @@
+name: comentarios
+on:
+  workflow_dispatch:   # quem chama e a tarefa diaria de comentarios; nao roda sozinho
+    inputs:
+      ordem: {description: "ler ou responder", type: choice, options: [ler, responder], default: ler}
+      respostas: {description: "So para responder: JSON com id e texto", default: "[]"}
+permissions: {contents: read}
+concurrency: comentarios
+jobs:
+  comentarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q google-api-python-client google-auth
+      - run: python comentarios.py
+        env:
+          CANAL: "midnightrain"
+          ORDEM: ${{ inputs.ordem }}
+          RESPOSTAS: ${{ inputs.respostas }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

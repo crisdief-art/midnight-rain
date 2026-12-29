@@ -4,7 +4,7 @@ ORDEM=ler so mostra; ORDEM=aplicar aplica nos videos no ar e nos agendados. Pode
 So videos longos: em Short o link da descricao nao abre."""
 import json, os, re, urllib.error, urllib.request
 CHAMADA = "🔔 Subscribe for new sleep sounds:"   # vazio: canal so de Shorts, sem link na descricao
-LINK = "https://www.youtube.com/@HANDLE@?sub_confirmation=1"
+LINK = "https://www.youtube.com/midnightrain777?sub_confirmation=1"
 BOTAO_MS = 85000   # quanto tempo o botao fica na tela, desde o inicio (nos canais de tela preta, some antes dela)
 
 def com_link(texto):
@@ -35,7 +35,8 @@ def main():
     for i in range(0, len(ids), 50): vs += yt.videos().list(part="snippet,status,contentDetails,statistics", id=",".join(ids[i:i+50])).execute()["items"]
     publicos = [v for v in vs if v["status"]["privacyStatus"] == "public"]
     longos = [v for v in vs if (v["status"]["privacyStatus"] == "public" or v["status"].get("publishAt")) and seg(v["contentDetails"].get("duration", "")) > 180]
-    top = max(publicos, key=lambda v: int(v["statistics"].get("viewCount", 0)), default=None)
+    escolha = [v for v in longos if v in publicos] or publicos   # prefere video longo
+    top = max(escolha, key=lambda v: int(v["statistics"].get("viewCount", 0)), default=None)
     if top: print("MAIS VISTO", top["id"], top["snippet"]["title"], top["statistics"].get("viewCount"), top["contentDetails"]["duration"])
     print("PUBLICOS", len(publicos), "LONGOS", len(longos))
     for v in longos: print("VIDEO", v["id"], v["status"]["privacyStatus"], v["status"].get("publishAt", ""), LINK in v["snippet"]["description"], v["snippet"]["title"])

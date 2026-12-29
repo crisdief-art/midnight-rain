@@ -174,7 +174,7 @@ def main():
     if agendar:
         status["publishAt"] = quando.isoformat()
     req = yt.videos().insert(part="snippet,status", body={
-        "snippet": {"title": titulo[:100], "description": descricao(som), "categoryId": "22", "defaultLanguage": "en",
+        "snippet": {"title": titulo[:100], "description": __import__("inscricao").com_link(descricao(som)), "categoryId": "22", "defaultLanguage": "en",
                     "tags": tags + ["black screen", "sleep sounds", "10 hours", "midnight rain 777"]},
         "status": status},
         media_body=MediaFileUpload("video.mp4", mimetype="video/mp4", chunksize=16 * 1024 * 1024, resumable=True))

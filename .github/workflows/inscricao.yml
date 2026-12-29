@@ -1,0 +1,23 @@
+name: inscricao
+on:
+  workflow_dispatch:   # so roda quando for pedido
+    inputs:
+      ordem: {description: "ler ou aplicar", type: choice, options: [ler, aplicar], default: ler}
+permissions: {contents: read}
+concurrency: inscricao
+jobs:
+  inscricao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q google-api-python-client google-auth
+      - run: python inscricao.py
+        env:
+          CANAL: "midnightrain"
+          ORDEM: ${{ inputs.ordem }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

@@ -61,19 +61,19 @@ def adicionar(yt, som, video_id):
     else:
         dentro = {i["contentDetails"]["videoId"] for i in paginas(yt.playlistItems(), part="contentDetails", playlistId=pid)}
         if video_id in dentro:
-            return
+            return True
     pedido = yt.playlistItems().insert(part="snippet", body={"snippet": {
         "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
     for tentativa in range(5):
         try:
             pedido.execute()
             print("Adicionado a playlist:", nome, video_id)
-            return
+            return True
         except HttpError as e:
             if e.resp.status not in (404, 409, 500, 503):
                 raise
             time.sleep(10 * (tentativa + 1))
-    print("Nao confirmado na playlist:", nome, video_id, e.resp.status)
+    print("AVISO: nao confirmado na playlist:", nome, video_id)
 
 def main():
     cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],

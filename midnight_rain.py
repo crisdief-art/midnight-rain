@@ -463,7 +463,7 @@ def gerar_video(tmp, segundos, seed, som="chuva", frase=LEMA):
     try:
         abertura_3d(tmp, intro, som, partes[0], frase); print("Abertura 3D pronta")
     except Exception as e:
-        print("Abertura 3D falhou, usando a desenhada:", e)
+        print("AVISO: abertura 3D falhou, usando a desenhada:", e)
         abertura_desenho(tmp, intro, seed, som, partes[0])
     resto = int(segundos) - intro
     for nome, dur, vezes in [("preto", 600, resto // 600), ("fim", resto % 600, 1)]:

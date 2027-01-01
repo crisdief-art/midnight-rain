@@ -1,9 +1,11 @@
 """Gera um video de 10 horas, envia ao YouTube e publica (lote) ou agenda para 16:00 (diario)."""
 import datetime as dt, os, subprocess, sys
-import frases
+import conferencia, frases
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+
+CANAL = "midnightrain"   # trava: nunca envia para outro canal
 
 # titulo, abertura da descricao, texto, tags
 SONS = {
@@ -167,8 +169,18 @@ def main():
     cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],
         client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token")
     yt = build("youtube", "v3", credentials=cred)
-    subprocess.run([sys.executable, "midnight_rain.py", "--horas", horas, "--seed", str(quando.toordinal()),
-                    "--som", som, "--saida", "video.mp4", "--capa", "capa.jpg", "--frase", frases.do_dia(quando.date())], check=True)
+    canais = yt.channels().list(part="snippet", mine=True).execute(num_retries=5).get("items", [])
+    canal = canais[0]["snippet"]["title"] if canais else "nenhum"
+    if CANAL not in canal.lower().replace(" ", ""): conferencia.parar(f"a chave e do canal errado ({canal})")
+    conf = {"canal": canal}
+    r = subprocess.run([sys.executable, "midnight_rain.py", "--horas", horas, "--seed", str(quando.toordinal()),
+                    "--som", som, "--saida", "video.mp4", "--capa", "capa.jpg", "--frase", frases.do_dia(quando.date())], stdout=subprocess.PIPE, text=True)
+    print(r.stdout, flush=True); r.check_returncode()
+    conf["tela preta"] = "ok" if "Tela preta conferida" in r.stdout else "nao se aplica"
+    conf["duracao"] = conferencia.conferir_duracao("video.mp4", int(float(horas) * 3600))
+    conf["som"] = conferencia.conferir_som("video.mp4")
+    conf["abertura 3D"] = "ok" if "Abertura 3D pronta" in r.stdout else "AVISO"
+    print("Conferido antes do envio:", conf, flush=True)
     agendar = not publico and float(horas) >= 10
     status = {"privacyStatus": "public" if publico else "private", "selfDeclaredMadeForKids": False}
     if agendar:
@@ -183,15 +195,16 @@ def main():
         _, resposta = req.next_chunk(num_retries=5)
     try:
         yt.thumbnails().set(videoId=resposta["id"], media_body=MediaFileUpload("capa.jpg", mimetype="image/jpeg")).execute()
-        print("Miniatura enviada")
+        print("Miniatura enviada"); conf["miniatura"] = "ok"
     except Exception as e:
-        print("Miniatura nao enviada:", e)
+        print("AVISO: miniatura nao enviada:", e); conf["miniatura"] = "AVISO"
     try:
         import playlists
-        playlists.adicionar(yt, som, resposta["id"])
+        conf["playlist"] = "ok" if playlists.adicionar(yt, som, resposta["id"]) else "AVISO"
     except Exception as e:
-        print("Playlist nao atualizada:", e)
+        print("AVISO: playlist nao atualizada:", e); conf["playlist"] = "AVISO"
     print("Publicado:" if publico else "Agendado:" if agendar else "Teste privado:", titulo, f"(estreia {quando:%d/%m})", "https://youtu.be/" + resposta["id"])
+    print("CONFERENCIA:", " | ".join(f"{k}: {v}" for k, v in conf.items()))
 
 if __name__ == "__main__":
     main()
